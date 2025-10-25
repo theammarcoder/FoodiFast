@@ -7,13 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Edit, LogOut } from "lucide-react";
+import { User, Edit, LogOut, Loader2 } from "lucide-react";
 import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { useUser as useAuthUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { signOut, updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
+import { getStorage, ref, uploadString, getDownloadURL } from "firebase/storage";
+import { cropToFace } from "@/ai/flows/crop-to-face-flow";
 
 export default function ProfilePage() {
   const { toast } = useToast();
@@ -24,6 +26,7 @@ export default function ProfilePage() {
 
   const [displayName, setDisplayName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
 
@@ -37,8 +40,6 @@ export default function ProfilePage() {
     if (user) {
       setDisplayName(user.displayName || "");
       setPhoneNumber(user.phoneNumber || "");
-      // If you store phone number in Firestore, you'd fetch it here.
-      // For now, we'll use the auth profile's phoneNumber.
     }
   }, [user]);
   
@@ -49,10 +50,9 @@ export default function ProfilePage() {
     const profileData = {
       name: displayName,
       phoneNumber: phoneNumber,
-      email: user.email // keep email in sync
+      email: user.email 
     };
 
-    // Update Firebase Auth profile (non-blocking)
     updateProfile(user, { displayName }).catch((error) => {
       console.error("Error updating auth profile:", error);
        toast({
@@ -62,7 +62,6 @@ export default function ProfilePage() {
       });
     });
 
-    // Update Firestore document
     const userDocRef = doc(firestore, "users", user.uid);
     setDoc(userDocRef, profileData, { merge: true })
       .then(() => {
@@ -96,17 +95,61 @@ export default function ProfilePage() {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      // Here you would typically upload the file to Firebase Storage
-      // and get a download URL to update the user's photoURL.
-      // For now, we'll just log it and show a toast.
-      console.log("Selected file:", file.name);
+    if (!file || !user) return;
+
+    setIsUploading(true);
+
+    try {
+      // 1. Read file as Data URI
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = async (event) => {
+        const imageDataUri = event.target?.result as string;
+
+        try {
+          // 2. Crop image using Genkit flow
+          const { croppedImageUri } = await cropToFace({ imageDataUri });
+
+          // 3. Upload to Firebase Storage
+          const storage = getStorage();
+          const storageRef = ref(storage, `profilePictures/${user.uid}`);
+          
+          await uploadString(storageRef, croppedImageUri, 'data_url');
+          
+          // 4. Get download URL
+          const downloadURL = await getDownloadURL(storageRef);
+
+          // 5. Update user profile (Auth and Firestore)
+          await updateProfile(user, { photoURL: downloadURL });
+          
+          const userDocRef = doc(firestore, "users", user.uid);
+          await setDoc(userDocRef, { profilePictureUrl: downloadURL }, { merge: true });
+
+          toast({
+            title: "Profile Picture Updated",
+            description: "Your new picture has been saved.",
+          });
+        } catch (error: any) {
+          console.error("Error during image processing/upload:", error);
+          toast({
+            title: "Image Upload Failed",
+            description: error.message || "Could not process or save your new picture.",
+            variant: "destructive",
+          });
+        } finally {
+          setIsUploading(false);
+        }
+      };
+    } catch (error: any) {
+      console.error("Error reading file:", error);
       toast({
-        title: "Image Upload",
-        description: "Image upload functionality is not implemented yet.",
+        title: "File Error",
+        description: "Could not read the selected file.",
+        variant: "destructive",
       });
+      setIsUploading(false);
     }
   };
 
@@ -137,21 +180,29 @@ export default function ProfilePage() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center space-x-4">
-            <Avatar className="h-24 w-24">
-              {user.photoURL ? <AvatarImage src={user.photoURL} alt="User avatar" /> :
-                <AvatarFallback>
-                  <User className="h-12 w-12" />
-                </AvatarFallback>
-              }
-            </Avatar>
+            <div className="relative">
+              <Avatar className="h-24 w-24">
+                {user.photoURL ? <AvatarImage src={user.photoURL} alt="User avatar" /> :
+                  <AvatarFallback>
+                    <User className="h-12 w-12" />
+                  </AvatarFallback>
+                }
+              </Avatar>
+              {isUploading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full">
+                      <Loader2 className="h-8 w-8 animate-spin text-white" />
+                  </div>
+              )}
+            </div>
             <input
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
               className="hidden"
               accept="image/*"
+              disabled={isUploading}
             />
-            <Button variant="outline" onClick={handlePictureChange}>
+            <Button variant="outline" onClick={handlePictureChange} disabled={isUploading}>
               <Edit className="mr-2 h-4 w-4" />
               Change Picture
             </Button>
@@ -178,4 +229,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
