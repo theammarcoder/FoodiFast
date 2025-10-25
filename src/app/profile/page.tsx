@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useToast } from "@/hooks/use-toast";
@@ -7,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Edit, LogOut } from "lucide-react";
-import { useAuth, useFirestore } from "@/firebase";
+import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { useUser as useAuthUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -43,30 +44,39 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user || !firestore) return;
 
-    try {
-      // Update Firebase Auth profile
-      await updateProfile(user, { displayName });
+    const profileData = {
+      name: displayName,
+      phoneNumber: phoneNumber,
+      email: user.email // keep email in sync
+    };
 
-      // Update Firestore document
-      const userDocRef = doc(firestore, "users", user.uid);
-      await setDoc(userDocRef, {
-        name: displayName,
-        phoneNumber: phoneNumber,
-        email: user.email // keep email in sync
-      }, { merge: true });
-
-      toast({
-        title: "Profile Updated",
-        description: "Your information has been successfully updated.",
-      });
-    } catch (error: any) {
-      console.error("Error updating profile: ", error);
-      toast({
-        title: "Update Failed",
-        description: error.message || "Could not update profile.",
+    // Update Firebase Auth profile (non-blocking)
+    updateProfile(user, { displayName }).catch((error) => {
+      console.error("Error updating auth profile:", error);
+       toast({
+        title: "Auth Update Failed",
+        description: error.message || "Could not update auth profile.",
         variant: "destructive",
       });
-    }
+    });
+
+    // Update Firestore document
+    const userDocRef = doc(firestore, "users", user.uid);
+    setDoc(userDocRef, profileData, { merge: true })
+      .then(() => {
+        toast({
+          title: "Profile Updated",
+          description: "Your information has been successfully updated.",
+        });
+      })
+      .catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: userDocRef.path,
+          operation: 'update',
+          requestResourceData: profileData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   const handleLogout = async () => {
@@ -141,3 +151,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+
