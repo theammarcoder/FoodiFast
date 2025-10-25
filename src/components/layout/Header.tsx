@@ -28,15 +28,14 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
+      <div className="container flex h-16 items-center px-4 md:px-6">
         {/* Logo */}
-        <div className="mr-auto md:mr-0">
+        <div className="mr-auto flex items-center">
           <Logo />
         </div>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex flex-1 items-center justify-center">
-          <nav className="flex items-center space-x-6 text-sm font-medium">
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium mx-auto">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -46,11 +45,10 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
-          </nav>
-        </div>
+        </nav>
         
         {/* Actions */}
-        <div className="hidden md:flex items-center justify-end space-x-2 ml-auto md:ml-0">
+        <div className="hidden md:flex items-center justify-end space-x-2 ml-auto">
           <Link href="/cart">
             <Button variant="ghost" size="icon" aria-label="Shopping Cart">
               <ShoppingCart className="h-6 w-6" />
