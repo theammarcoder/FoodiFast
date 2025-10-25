@@ -3,11 +3,10 @@ import { Poppins, Baloo_Bhai_2 } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeProvider';
 import { CartProvider } from '@/context/CartProvider';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 import { Toaster } from '@/components/ui/toaster';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import AppLayout from './AppLayout';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -38,11 +37,9 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <FirebaseClientProvider>
             <CartProvider>
-              <div className="relative flex min-h-screen flex-col">
-                <Header />
-                <main className="flex-1">{children}</main>
-                <Footer />
-              </div>
+              <AppLayout>
+                {children}
+              </AppLayout>
               <Toaster />
               <ScrollToTop />
             </CartProvider>
