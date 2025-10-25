@@ -67,14 +67,14 @@ export default function SignupPage() {
           <form onSubmit={handleSignup} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" placeholder="John Doe" required />
+              <Input id="name" placeholder="Enter your name" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="m@example.com"
+                placeholder="Enter your email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -85,6 +85,7 @@ export default function SignupPage() {
               <Input 
                 id="password" 
                 type="password" 
+                placeholder="Pass"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -95,6 +96,7 @@ export default function SignupPage() {
               <Input 
                 id="confirm-password" 
                 type="password" 
+                placeholder="Pass"
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
