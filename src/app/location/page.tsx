@@ -1,13 +1,11 @@
 "use client";
 
-import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock, MapPin } from "lucide-react";
 import React from "react";
 
 export default function LocationPage() {
-  const position = { lat: 34.052235, lng: -118.243683 };
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const address = "Cheezious, Faisal Town, Lahore";
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -22,25 +20,15 @@ export default function LocationPage() {
         <div className="md:col-span-2">
             <Card className="h-[60vh] w-full">
               <CardContent className="p-0 h-full w-full rounded-lg overflow-hidden">
-                {apiKey ? (
-                  <APIProvider apiKey={apiKey}>
-                    <Map
-                      defaultCenter={position}
-                      defaultZoom={13}
-                      gestureHandling={"greedy"}
-                      disableDefaultUI={true}
-                      mapId="foodiefast-map"
-                    >
-                      <Marker position={position} />
-                    </Map>
-                  </APIProvider>
-                ) : (
-                  <div className="h-full w-full flex items-center justify-center bg-muted">
-                    <p className="text-muted-foreground text-center p-4">
-                      Google Maps could not be loaded. <br/> Please ensure the API key is configured.
-                    </p>
-                  </div>
-                )}
+                <iframe 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3402.9420245226243!2d74.30592327469422!3d31.47078094959201!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39190300397e61e5%3A0x698cea0210a9813d!2sCheezious%20Faisal%20Town!5e0!3m2!1sen!2s!4v1761407027081!5m2!1sen!2s" 
+                  width="100%" 
+                  height="100%" 
+                  style={{border:0}} 
+                  allowFullScreen={true} 
+                  loading="lazy" 
+                  referrerPolicy="no-referrer-when-downgrade"
+                ></iframe>
               </CardContent>
             </Card>
         </div>
@@ -55,7 +43,7 @@ export default function LocationPage() {
                 <MapPin className="h-6 w-6 text-primary mt-1" />
                 <div className="text-muted-foreground">
                   <p className="font-semibold text-foreground">Address</p>
-                  <p>123 Foodie Lane, Flavor Town, Los Angeles, CA 12345</p>
+                  <p>{address}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
