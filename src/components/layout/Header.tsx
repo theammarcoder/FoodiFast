@@ -50,7 +50,7 @@ export function Header() {
         </div>
         
         {/* Actions */}
-        <div className="hidden md:flex items-center justify-end space-x-2 ml-auto">
+        <div className="hidden md:flex items-center justify-end space-x-2 ml-auto md:ml-0">
           <Link href="/cart">
             <Button variant="ghost" size="icon" aria-label="Shopping Cart">
               <ShoppingCart className="h-6 w-6" />
