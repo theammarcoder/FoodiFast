@@ -30,12 +30,63 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
         {/* Logo */}
-        <div className="flex">
+        <div className="mr-auto md:mr-0">
           <Logo />
         </div>
 
-        {/* Mobile Menu */}
-        <div className="md:hidden ml-auto">
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex flex-1 items-center justify-center">
+          <nav className="flex items-center space-x-6 text-sm font-medium">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="transition-colors hover:text-foreground/80 text-foreground/60"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        
+        {/* Actions */}
+        <div className="hidden md:flex items-center justify-end space-x-2 ml-auto">
+          <Link href="/cart">
+            <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+              <ShoppingCart className="h-6 w-6" />
+              {cartItemCount > 0 && (
+                <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                  {cartItemCount}
+                </span>
+              )}
+            </Button>
+          </Link>
+          <Link href="/profile">
+            <Button variant="ghost" size="icon" aria-label="User Profile">
+              <User className="h-6 w-6" />
+            </Button>
+          </Link>
+          <DarkModeToggle />
+        </div>
+
+        {/* Mobile Menu & Actions */}
+        <div className="flex items-center md:hidden ml-auto space-x-2">
+          <Link href="/cart">
+            <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+              <ShoppingCart className="h-6 w-6" />
+              {cartItemCount > 0 && (
+                <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                  {cartItemCount}
+                </span>
+              )}
+            </Button>
+          </Link>
+          <Link href="/profile">
+            <Button variant="ghost" size="icon" aria-label="User Profile">
+              <User className="h-6 w-6" />
+            </Button>
+          </Link>
+          <DarkModeToggle />
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -63,62 +114,6 @@ export function Header() {
               </nav>
             </SheetContent>
           </Sheet>
-        </div>
-
-        {/* Desktop Navigation and Actions */}
-        <div className="hidden md:flex flex-1 items-center justify-end">
-          {/* Centered Desktop Navigation */}
-          <nav className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center space-x-6 text-sm font-medium">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="transition-colors hover:text-foreground/80 text-foreground/60"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Right-aligned actions */}
-          <div className="flex items-center justify-end space-x-2">
-            <Link href="/cart">
-              <Button variant="ghost" size="icon" aria-label="Shopping Cart">
-                <ShoppingCart className="h-6 w-6" />
-                {cartItemCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-                    {cartItemCount}
-                  </span>
-                )}
-              </Button>
-            </Link>
-            <Link href="/profile">
-              <Button variant="ghost" size="icon" aria-label="User Profile">
-                <User className="h-6 w-6" />
-              </Button>
-            </Link>
-            <DarkModeToggle />
-          </div>
-        </div>
-        
-        {/* Mobile right-aligned actions */}
-        <div className="flex items-center space-x-2 md:hidden">
-           <Link href="/cart">
-            <Button variant="ghost" size="icon" aria-label="Shopping Cart">
-              <ShoppingCart className="h-6 w-6" />
-              {cartItemCount > 0 && (
-                <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-                  {cartItemCount}
-                </span>
-              )}
-            </Button>
-          </Link>
-          <Link href="/profile">
-            <Button variant="ghost" size="icon" aria-label="User Profile">
-              <User className="h-6 w-6" />
-            </Button>
-          </Link>
-          <DarkModeToggle />
         </div>
       </div>
     </header>
