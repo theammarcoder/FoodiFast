@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import type { FoodItem, Category } from "@/lib/data";
 import { FoodCard } from "./FoodCard";
 import { Card } from "./ui/card";
