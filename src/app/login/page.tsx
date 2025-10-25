@@ -50,7 +50,7 @@ export default function LoginPage() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="mx-auto max-w-sm w-full relative">
-        <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => router.back()}>
+        <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => router.push('/')}>
           <X className="h-5 w-5" />
           <span className="sr-only">Close</span>
         </Button>
