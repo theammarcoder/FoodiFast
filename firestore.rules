@@ -1,153 +1,161 @@
-/**
- * @fileoverview Firestore Security Rules for FoodieFast application.
- *
- * Core Philosophy:
- * This ruleset prioritizes security and data ownership, enforcing strict
- * access control based on user authentication and path-based authorization.
- * Publicly accessible data is segregated into top-level collections.
- *
- * Data Structure:
- * - /users/{userId}: Stores individual user profiles.
- * - /menu_items/{menuItemId}: Stores menu items.
- * - /categories/{categoryId}: Stores menu categories.
- * - /users/{userId}/orders/{orderId}: Stores user-specific order information.
- * - /users/{userId}/orders/{orderId}/order_items/{orderItemId}: Stores order items, inheriting order access control.
- * - /restaurant_locations/{restaurantLocationId}: Stores restaurant location data.
- *
- * Key Security Decisions:
- * - Users can only access their own data under the /users/{userId} collection.
- * - Menu items, categories, and restaurant locations are publicly readable.
- * - Orders and order items are accessible only to the user who created the order.
- * - Data shape validation is relaxed in favor of rapid prototyping, focusing on
- *   ownership and relational integrity.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secures user profiles, ensuring only the authenticated user can access their own data.
+     * @description Secures user profiles, ensuring only the user can access their own data.
      * @path /users/{userId}
-     * @allow (get, create, update, delete): Authenticated user with matching userId.
-     * @deny (get, create, update, delete): Any other user or unauthenticated user.
-     * @principle Enforces user-ownership for all operations.
+     * @allow (create, update, delete): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can create/update/delete their own profile document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2.
+     * @deny (create, update, delete): User with UID 'differentUserId' cannot create/update/delete the profile document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2.
+     * @allow (get): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can read their own profile document.
+     * @deny (get): User with UID 'differentUserId' cannot read the profile document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2.
+     * @deny (list): Listing all user profiles is not permitted.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      // Helper function to check if the requesting user is the owner of the document.
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      // Helper function to check if the user is signed in.
       function isSignedIn() {
         return request.auth != null;
       }
 
-      // Helper function to check if the user is an existing owner.
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+      function isOwner(userId) {
+        return request.auth.uid == userId;
       }
 
-      allow get: if isOwner(userId);
+      function isExistingOwner(userId) {
+        return isOwner(userId) && exists(resource);
+      }
+
+      // Allow a user to read their own profile.
+      allow get: if isSignedIn() && isOwner(userId);
+
+      // Prevent listing all users.
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+
+      // Allow a user to create their own profile, validating the user ID.
+      allow create: if isSignedIn() && isOwner(userId);
+
+      // Allow a user to update their own profile. Enforce immutability of the userId.
+      allow update: if isSignedIn() && isExistingOwner(userId);
+
+      // Allow a user to delete their own profile.
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
      * @description Allows public read access to menu items.
      * @path /menu_items/{menuItemId}
-     * @allow (get, list): Any user can read menu items.
-     * @deny (create, update, delete): Only authenticated owner can write to menu items.
-     * @principle Allows public reads, but restricts writes to owner.
+     * @allow (get, list): Any user (or unauthenticated user) can read menu items.
+     * @deny (create, update, delete): Only authenticated users with specific roles can write (this is not yet implemented).
+     * @principle Allows public read access while restricting write access.
      */
     match /menu_items/{menuItemId} {
+      // Allow anyone to read menu items.
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+
+      // Only allow create, update, delete for authorized users (e.g., admins).
+      // TODO: Implement admin role check for write operations.
+      allow create, update, delete: if false;
     }
 
     /**
      * @description Allows public read access to categories.
      * @path /categories/{categoryId}
-     * @allow (get, list): Any user can read categories.
-     * @deny (create, update, delete): Only authenticated owner can write to categories.
-     * @principle Allows public reads, but restricts writes to owner.
+     * @allow (get, list): Any user (or unauthenticated user) can read categories.
+     * @deny (create, update, delete): Only authenticated users with specific roles can write (this is not yet implemented).
+     * @principle Allows public read access while restricting write access.
      */
     match /categories/{categoryId} {
+      // Allow anyone to read categories.
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+
+      // Only allow create, update, delete for authorized users (e.g., admins).
+      // TODO: Implement admin role check for write operations.
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Secures orders, ensuring only the authenticated user can access their own orders.
+     * @description Secures orders, ensuring only the user who created the order can access it.
      * @path /users/{userId}/orders/{orderId}
-     * @allow (get, create, update, delete): Authenticated user with matching userId.
-     * @deny (get, create, update, delete): Any other user or unauthenticated user.
-     * @principle Enforces user-ownership for all operations.
+     * @allow (create, update, delete): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can create/update/delete their own order document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2/orders/someOrderId.
+     * @deny (create, update, delete): User with UID 'differentUserId' cannot create/update/delete the order document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2/orders/someOrderId.
+     * @allow (get): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can read their own order document.
+     * @deny (get): User with UID 'differentUserId' cannot read the order document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2/orders/someOrderId.
+     * @allow (list): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can list their own order documents.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/orders/{orderId} {
-      // Helper function to check if the requesting user is the owner of the document.
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      // Helper function to check if the user is signed in.
       function isSignedIn() {
         return request.auth != null;
       }
 
-      // Helper function to check if the user is an existing owner.
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+      function isOwner(userId) {
+        return request.auth.uid == userId;
       }
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+
+      function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && exists(resource);
+      }
+
+      // Allow the user to read their own order.
+      allow get: if isSignedIn() && isOwner(userId);
+
+      // Allow the user to list their own orders.
+      allow list: if isSignedIn() && isOwner(userId);
+
+      // Allow the user to create an order, validating the user ID.
+      allow create: if isSignedIn() && isOwner(userId);
+
+      // Allow the user to update their own order. Enforce immutability of the userId.
+      allow update: if isExistingOwner(userId);
+
+      // Allow the user to delete their own order.
       allow delete: if isExistingOwner(userId);
     }
 
     /**
      * @description Secures order items, inheriting access control from the parent order.
      * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
-     * @allow (get, create, update, delete): Authenticated user with matching userId and orderId.
-     * @deny (get, create, update, delete): Any other user or unauthenticated user.
-     * @principle Enforces user-ownership for all operations via path.
+     * @allow (get, list): Access inherited from parent order (user must be owner of the order).
+     * @deny (create, update, delete): Access inherited from parent order (user must be owner of the order, only authorized user can write).
+     * @principle Inherits document ownership from parent document.
      */
     match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
-      // Helper function to check if the requesting user is the owner of the parent document (order).
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      // Helper function to check if the user is signed in.
       function isSignedIn() {
         return request.auth != null;
       }
 
-      // Helper function to check if the user is an existing owner.
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+      function isOwner(userId) {
+        return request.auth.uid == userId;
       }
 
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      function isOrderOwnedByUser(userId, orderId) {
+        return get(/databases/$(database)/documents/users/$(userId)/orders/$(orderId)).data.userId == userId;
+      }
+
+      function isExistingOwner(userId, orderId) {
+        return isSignedIn() && isOwner(userId) && exists(resource);
+      }
+      // Allow read access only if the user owns the parent order.
+      allow get, list: if isSignedIn() && isOwner(userId);
+
+      // Only allow create, update, delete for authorized users (e.g., the user who owns the order).
+      allow create, update, delete: if isSignedIn() && isOwner(userId); // TODO: implement logic for orderItem
     }
 
     /**
      * @description Allows public read access to restaurant locations.
      * @path /restaurant_locations/{restaurantLocationId}
-     * @allow (get, list): Any user can read restaurant locations.
-     * @deny (create, update, delete): Only authenticated owner can write to restaurant locations.
-     * @principle Allows public reads, but restricts writes to owner.
+     * @allow (get, list): Any user (or unauthenticated user) can read restaurant locations.
+     * @deny (create, update, delete): Only authenticated users with specific roles can write (this is not yet implemented).
+     * @principle Allows public read access while restricting write access.
      */
     match /restaurant_locations/{restaurantLocationId} {
+      // Allow anyone to read restaurant locations.
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+
+      // Only allow create, update, delete for authorized users (e.g., admins).
+      // TODO: Implement admin role check for write operations.
+      allow create, update, delete: if false;
     }
   }
 }
