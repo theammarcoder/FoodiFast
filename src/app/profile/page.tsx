@@ -7,30 +7,66 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Edit, LogOut } from "lucide-react";
-import { useAuth } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { useUser as useAuthUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { signOut } from "firebase/auth";
+import { useEffect, useState } from "react";
+import { signOut, updateProfile } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 
 export default function ProfilePage() {
   const { toast } = useToast();
   const user = useAuthUser();
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
+
+  const [displayName, setDisplayName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
 
   useEffect(() => {
     if (user === null) {
       router.push('/login');
     }
   }, [user, router]);
+
+  useEffect(() => {
+    if (user) {
+      setDisplayName(user.displayName || "");
+      setPhoneNumber(user.phoneNumber || "");
+      // If you store phone number in Firestore, you'd fetch it here.
+      // For now, we'll use the auth profile's phoneNumber.
+    }
+  }, [user]);
   
-  const handleUpdateProfile = (e: React.FormEvent) => {
+  const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Profile Updated",
-      description: "Your information has been successfully updated.",
-    });
+    if (!user || !firestore) return;
+
+    try {
+      // Update Firebase Auth profile
+      await updateProfile(user, { displayName });
+
+      // Update Firestore document
+      const userDocRef = doc(firestore, "users", user.uid);
+      await setDoc(userDocRef, {
+        name: displayName,
+        phoneNumber: phoneNumber,
+        email: user.email // keep email in sync
+      }, { merge: true });
+
+      toast({
+        title: "Profile Updated",
+        description: "Your information has been successfully updated.",
+      });
+    } catch (error: any) {
+      console.error("Error updating profile: ", error);
+      toast({
+        title: "Update Failed",
+        description: error.message || "Could not update profile.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleLogout = async () => {
@@ -44,12 +80,16 @@ export default function ProfilePage() {
     }
   };
 
-  if (!user) {
+  if (user === undefined) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p>Loading...</p>
       </div>
     );
+  }
+
+  if (user === null) {
+    return null; // Redirecting
   }
 
   return (
@@ -82,15 +122,15 @@ export default function ProfilePage() {
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" defaultValue={user.displayName || ""} />
+              <Input id="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" defaultValue={user.email || ""} readOnly/>
+              <Input id="email" type="email" value={user.email || ""} readOnly/>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" type="tel" defaultValue={user.phoneNumber || ""} />
+              <Input id="phone" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
             </div>
             <Button type="submit" className="w-full">
               Update Profile
