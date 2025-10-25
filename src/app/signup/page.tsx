@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { X } from "lucide-react";
 
 export default function SignupPage() {
   const { toast } = useToast();
@@ -50,8 +51,12 @@ export default function SignupPage() {
   };
   
   return (
-    <div className="flex items-center justify-center min-h-[80vh] bg-background">
-      <Card className="mx-auto max-w-sm w-full">
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <Card className="mx-auto max-w-sm w-full relative">
+        <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => router.back()}>
+          <X className="h-5 w-5" />
+          <span className="sr-only">Close</span>
+        </Button>
         <CardHeader>
           <CardTitle className="text-xl">Sign Up</CardTitle>
           <CardDescription>
