@@ -1,22 +1,43 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@/firebase";
+import { sendPasswordResetEmail } from "firebase/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function ForgotPasswordPage() {
   const { toast } = useToast();
+  const auth = useAuth();
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
-  const handleReset = (e: React.FormEvent) => {
+  const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock reset logic
-    toast({
-      title: "Password Reset Link Sent",
-      description: "Please check your email to reset your password.",
-    });
+    setError(null);
+    if (!auth) {
+      setError("Authentication service is not available.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({
+        title: "Password Reset Link Sent",
+        description: "Please check your email to reset your password.",
+      });
+    } catch (err: any) {
+      const errorMessage = err.message || "An unexpected error occurred.";
+      setError(errorMessage);
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -37,8 +58,11 @@ export default function ForgotPasswordPage() {
                 type="email"
                 placeholder="m@example.com"
                 required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
+            {error && <p className="text-destructive text-sm">{error}</p>}
             <Button type="submit" className="w-full">
               Send Reset Link
             </Button>

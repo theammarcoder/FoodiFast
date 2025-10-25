@@ -14,6 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
+import { useUser } from "@/firebase";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -25,6 +26,7 @@ const navLinks = [
 export function Header() {
   const { cart } = useCart();
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const user = useUser();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -60,11 +62,17 @@ export function Header() {
                     )}
                 </Button>
                 </Link>
-                <Link href="/profile">
-                <Button variant="ghost" size="icon" aria-label="User Profile">
-                    <User className="h-6 w-6" />
-                </Button>
-                </Link>
+                {user ? (
+                  <Link href="/profile">
+                    <Button variant="ghost" size="icon" aria-label="User Profile">
+                        <User className="h-6 w-6" />
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button asChild>
+                    <Link href="/login">Login</Link>
+                  </Button>
+                )}
                 <DarkModeToggle />
             </div>
             {/* Mobile Menu & Actions */}
@@ -79,11 +87,17 @@ export function Header() {
                     )}
                 </Button>
                 </Link>
-                <Link href="/profile">
-                <Button variant="ghost" size="icon" aria-label="User Profile">
-                    <User className="h-6 w-6" />
-                </Button>
-                </Link>
+                 {user ? (
+                  <Link href="/profile">
+                    <Button variant="ghost" size="icon" aria-label="User Profile">
+                        <User className="h-6 w-6" />
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button asChild>
+                    <Link href="/login">Login</Link>
+                  </Button>
+                )}
                 <DarkModeToggle />
                 <Sheet>
                 <SheetTrigger asChild>
