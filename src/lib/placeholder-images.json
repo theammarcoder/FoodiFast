@@ -67,10 +67,22 @@
       "imageHint": "city map"
     },
     {
-      "id": "dishes-cat",
-      "description": "Icon for dishes category.",
-      "imageUrl": "https://images.unsplash.com/photo-1696805566858-fe4a670d5df3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmb29kJTIwZGlzaGVzfGVufDB8fHx8MTc2MTQwNDAxOXww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "food dishes"
+      "id": "pasta-cat",
+      "description": "Icon for pasta category.",
+      "imageUrl": "https://images.unsplash.com/photo-1728406970272-1b68f161df6b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwYXN0YSUyMGljb258ZW58MHx8fHwxNzYxNDA0NDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pasta icon"
+    },
+    {
+      "id": "soup-cat",
+      "description": "Icon for soup category.",
+      "imageUrl": "https://images.unsplash.com/photo-1665594051407-7385d281ad76?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzb3VwJTIwaWNvbnxlbnwwfHx8fDE3NjE0MDQ0MTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soup icon"
+    },
+    {
+      "id": "sandwich-cat",
+      "description": "Icon for sandwich category.",
+      "imageUrl": "https://images.unsplash.com/photo-1759102216727-482c58703bfe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzYW5kd2ljaCUyMGljb258ZW58MHx8fHwxNzYxNDA0NDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sandwich icon"
     },
     {
       "id": "pasta",
@@ -97,10 +109,154 @@
       "imageHint": "mac cheese"
     },
     {
-      "id": "fries",
-      "description": "A serving of french fries.",
-      "imageUrl": "https://images.unsplash.com/photo-1598998834333-c0b91bc9b2a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmcmVuY2glMjBmcmllc3xlbnwwfHx8fDE3NjEzMjc4NDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "french fries"
+      "id": "pizza-2",
+      "description": "A pepperoni pizza.",
+      "imageUrl": "https://images.unsplash.com/photo-1544982503-9f984c14501a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXBwZXJvbmklMjBwaXp6YXxlbnwwfHx8fDE3NjEzNjg4NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pepperoni pizza"
+    },
+    {
+      "id": "pizza-3",
+      "description": "BBQ chicken pizza.",
+      "imageUrl": "https://images.unsplash.com/photo-1614936686168-fe496ca37dc3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxiYnElMjBwaXp6YXxlbnwwfHx8fDE3NjEzOTgxNDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bbq pizza"
+    },
+    {
+      "id": "pizza-4",
+      "description": "Hawaiian pizza.",
+      "imageUrl": "https://images.unsplash.com/photo-1649632984092-d60b0eb505fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxoYXdhaWlhbiUyMHBpenphfGVufDB8fHx8MTc2MTM3Mzc2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hawaiian pizza"
+    },
+    {
+      "id": "burger-2",
+      "description": "Mushroom swiss burger.",
+      "imageUrl": "https://images.unsplash.com/photo-1547129691-e50363083b1a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtdXNocm9vbSUyMGJ1cmdlcnxlbnwwfHx8fDE3NjE0MDQ0MTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mushroom burger"
+    },
+    {
+      "id": "burger-3",
+      "description": "Spicy jalapeño burger.",
+      "imageUrl": "https://images.unsplash.com/photo-1606149059549-6042addafc5a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzcGljeSUyMGJ1cmdlcnxlbnwwfHx8fDE3NjEyOTk4NjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spicy burger"
+    },
+    {
+      "id": "burger-4",
+      "description": "Veggie burger.",
+      "imageUrl": "https://images.unsplash.com/photo-1626414375186-12406f7e95f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx2ZWdnaWUlMjBidXJnZXJ8ZW58MHx8fHwxNzYxNDAwMDQ0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "veggie burger"
+    },
+    {
+      "id": "pasta-2",
+      "description": "Spaghetti bolognese.",
+      "imageUrl": "https://images.unsplash.com/photo-1627042633145-b780d842ba45?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c3BhZ2hldHRpJTIwYm9sb2duZXNlfGVufDB8fHx8MTc2MTMzNTQxNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spaghetti bolognese"
+    },
+    {
+      "id": "pasta-3",
+      "description": "Chicken alfredo.",
+      "imageUrl": "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaGlja2VuJTIwYWxmcmVkb3xlbnwwfHx8fDE3NjE0MDQ0MTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chicken alfredo"
+    },
+    {
+      "id": "pasta-4",
+      "description": "Pesto pasta primavera.",
+      "imageUrl": "https://images.unsplash.com/photo-1567608285969-48e4bbe0d399?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXN0byUyMHBhc3RhfGVufDB8fHx8MTc2MTM5MDM2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pesto pasta"
+    },
+    {
+      "id": "soup-2",
+      "description": "Tomato basil soup.",
+      "imageUrl": "https://images.unsplash.com/photo-1663258340233-948dcc2a1bd3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0b21hdG8lMjBzb3VwfGVufDB8fHx8MTc2MTM3MjkwNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tomato soup"
+    },
+    {
+      "id": "soup-3",
+      "description": "Broccoli cheddar soup.",
+      "imageUrl": "https://images.unsplash.com/photo-1708388064828-565ad865e12d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxicm9jY29saSUyMHNvdXB8ZW58MHx8fHwxNzYxNDA0NDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "broccoli soup"
+    },
+    {
+      "id": "soup-4",
+      "description": "French onion soup.",
+      "imageUrl": "https://images.unsplash.com/photo-1684315034944-d86c1757d096?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxvbmlvbiUyMHNvdXB8ZW58MHx8fHwxNzYxMzY2NDcwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "onion soup"
+    },
+    {
+      "id": "soup-5",
+      "description": "Spicy black bean soup.",
+      "imageUrl": "https://images.unsplash.com/photo-1730766451299-9c019b78562d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxiZWFuJTIwc291cHxlbnwwfHx8fDE3NjEzNDQ4Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bean soup"
+    },
+    {
+      "id": "sandwich-2",
+      "description": "Italian BMT sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1700481960088-579e53645d7f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxpdGFsaWFuJTIwc2FuZHdpY2h8ZW58MHx8fHwxNzYxNDA0NDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "italian sandwich"
+    },
+    {
+      "id": "sandwich-3",
+      "description": "Grilled cheese sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxncmlsbGVkJTIwY2hlZXNlfGVufDB8fHx8MTc2MTI5ODU0MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grilled cheese"
+    },
+    {
+      "id": "sandwich-4",
+      "description": "Caprese sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1754652327590-634bfebc7cf0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjYXByZXNlJTIwc2FuZHdpY2h8ZW58MHx8fHwxNzYxNDA0NDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "caprese sandwich"
+    },
+    {
+      "id": "sandwich-5",
+      "description": "Roast beef sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1622003074877-15f50ba7b6f8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxyb2FzdCUyMGJlZWZ8ZW58MHx8fHwxNzYxNDA0NDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "roast beef"
+    },
+    {
+      "id": "dessert-2",
+      "description": "New York cheesecake.",
+      "imageUrl": "https://images.unsplash.com/photo-1759303380841-55c09244fd2b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjaGVlc2VjYWtlJTIwc2xpY2V8ZW58MHx8fHwxNzYxMzE0ODM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cheesecake slice"
+    },
+    {
+      "id": "dessert-3",
+      "description": "Apple pie a la mode.",
+      "imageUrl": "https://images.unsplash.com/photo-1562007908-72e11e85b1cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhcHBsZSUyMHBpZXxlbnwwfHx8fDE3NjEzOTkzNTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "apple pie"
+    },
+    {
+      "id": "dessert-4",
+      "description": "Tiramisu.",
+      "imageUrl": "https://images.unsplash.com/photo-1649088309259-6eba50c151b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0aXJhbWlzdSUyMHNsaWNlfGVufDB8fHx8MTc2MTM2NjQ3MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tiramisu slice"
+    },
+    {
+      "id": "dessert-5",
+      "description": "Red velvet cake.",
+      "imageUrl": "https://images.unsplash.com/photo-1624137527132-5968a2b7760f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx2ZWx2ZXQlMjBjYWtlfGVufDB8fHx8MTc2MTQwNDQxNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "velvet cake"
+    },
+    {
+      "id": "drink-2",
+      "description": "Freshly squeezed lemonade.",
+      "imageUrl": "https://images.unsplash.com/photo-1602529540172-adf0f08432a0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsZW1vbmFkZSUyMGdsYXNzfGVufDB8fHx8MTc2MTMzMTg5OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lemonade glass"
+    },
+    {
+      "id": "drink-3",
+      "description": "Classic milkshake.",
+      "imageUrl": "https://images.unsplash.com/photo-1583024012457-b6de05b7003a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtaWxrc2hha2UlMjBzdHJhd2JlcnJ5fGVufDB8fHx8MTc2MTQwNDQxNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "milkshake strawberry"
+    },
+    {
+      "id": "drink-4",
+      "description": "Craft soda.",
+      "imageUrl": "https://images.unsplash.com/photo-1711010345177-098657cab2da?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzb2RhJTIwYm90dGxlfGVufDB8fHx8MTc2MTMyNTA4M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soda bottle"
+    },
+    {
+      "id": "drink-5",
+      "description": "Iced coffee.",
+      "imageUrl": "https://images.unsplash.com/photo-1533007716222-4b465613a984?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxpY2VkJTIwY29mZmVlfGVufDB8fHx8MTc2MTM3NzkwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "iced coffee"
     }
   ]
 }
