@@ -102,26 +102,21 @@ export default function ProfilePage() {
     setIsUploading(true);
 
     try {
-      // 1. Read file as Data URI
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = async (event) => {
         const imageDataUri = event.target?.result as string;
 
         try {
-          // 2. Crop image using Genkit flow
           const { croppedImageUri } = await cropToFace({ imageDataUri });
 
-          // 3. Upload to Firebase Storage
           const storage = getStorage();
           const storageRef = ref(storage, `profilePictures/${user.uid}`);
           
           await uploadString(storageRef, croppedImageUri, 'data_url');
           
-          // 4. Get download URL
           const downloadURL = await getDownloadURL(storageRef);
 
-          // 5. Update user profile (Auth and Firestore)
           await updateProfile(user, { photoURL: downloadURL });
           
           const userDocRef = doc(firestore, "users", user.uid);
@@ -133,7 +128,6 @@ export default function ProfilePage() {
           });
         } catch (error: any) {
           console.error("Error during image processing/upload:", error);
-          // Check for a specific rate limit error message
           if (error.message && error.message.includes('429')) {
              toast({
               title: "Image Processing Failed",
