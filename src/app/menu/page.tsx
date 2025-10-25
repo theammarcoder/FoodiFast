@@ -1,31 +1,45 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { categories as allCategories, foodItems as allFoodItems } from "@/lib/data";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
 import type { Category, FoodItem } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { MenuList } from "@/components/MenuList";
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const firestore = useFirestore();
 
-  const foodItems = useMemo(() => {
+  const categoriesQuery = useMemoFirebase(() => 
+    firestore ? collection(firestore, "categories") : null,
+    [firestore]
+  );
+  const { data: allCategories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
+
+  const foodItemsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
     if (!selectedCategory) {
-      return allFoodItems;
+      return collection(firestore, "menu_items");
     }
-    return allFoodItems.filter((item) =>
-      item.categoryIds.includes(selectedCategory)
+    return query(
+      collection(firestore, "menu_items"),
+      where("categoryIds", "array-contains", selectedCategory)
     );
-  }, [selectedCategory]);
+  }, [firestore, selectedCategory]);
+
+  const { data: foodItems, isLoading: foodItemsLoading } = useCollection<FoodItem>(foodItemsQuery);
 
   const displayedCategories = useMemo(() => {
     if (!allCategories) return [];
     if (selectedCategory) {
-      const activeCategory = allCategories.find(c => c.id === selectedCategory);
+      const activeCategory = allCategories.find((c) => c.id === selectedCategory);
       return activeCategory ? [activeCategory] : [];
     }
     return allCategories;
-  }, [selectedCategory]);
+  }, [allCategories, selectedCategory]);
+
+  const isLoading = categoriesLoading || foodItemsLoading;
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -38,7 +52,7 @@ export default function MenuPage() {
         >
           All
         </Button>
-        {allCategories.map((category: Category) => (
+        {allCategories?.map((category: Category) => (
           <Button
             key={category.id}
             onClick={() => setSelectedCategory(category.id)}
@@ -49,7 +63,7 @@ export default function MenuPage() {
         ))}
       </div>
 
-      <MenuList items={foodItems} categories={displayedCategories} isLoading={false} />
+      <MenuList items={foodItems ?? []} categories={displayedCategories} isLoading={isLoading} />
     </div>
   );
 }

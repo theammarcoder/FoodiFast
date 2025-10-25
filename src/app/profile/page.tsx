@@ -11,7 +11,7 @@ import { User, Edit, LogOut } from "lucide-react";
 import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { useUser as useAuthUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { signOut, updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 
@@ -24,6 +24,8 @@ export default function ProfilePage() {
 
   const [displayName, setDisplayName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   useEffect(() => {
     if (user === null) {
@@ -90,6 +92,24 @@ export default function ProfilePage() {
     }
   };
 
+  const handlePictureChange = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Here you would typically upload the file to Firebase Storage
+      // and get a download URL to update the user's photoURL.
+      // For now, we'll just log it and show a toast.
+      console.log("Selected file:", file.name);
+      toast({
+        title: "Image Upload",
+        description: "Image upload functionality is not implemented yet.",
+      });
+    }
+  };
+
   if (user === undefined) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -124,7 +144,14 @@ export default function ProfilePage() {
                 </AvatarFallback>
               }
             </Avatar>
-            <Button variant="outline">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              className="hidden"
+              accept="image/*"
+            />
+            <Button variant="outline" onClick={handlePictureChange}>
               <Edit className="mr-2 h-4 w-4" />
               Change Picture
             </Button>
