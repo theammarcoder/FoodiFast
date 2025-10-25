@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, ShoppingCart, User } from "lucide-react";
 import { useCart } from "@/context/CartProvider";
 import { Logo } from "@/components/Logo";
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { useUser } from "@/firebase";
+import { cn } from "@/lib/utils";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -27,6 +29,7 @@ export function Header() {
   const { cart } = useCart();
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const user = useUser();
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -38,15 +41,21 @@ export function Header() {
 
         {/* Centered Desktop Navigation */}
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium mx-auto">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "transition-colors hover:text-foreground/80",
+                  isActive ? "text-foreground underline decoration-primary underline-offset-4" : "text-foreground/60"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Right-aligned Actions */}
@@ -114,15 +123,21 @@ export function Header() {
                     </SheetHeader>
                     <Separator />
                     <nav className="flex flex-col gap-4 p-4">
-                    {navLinks.map((link) => (
+                    {navLinks.map((link) => {
+                      const isActive = pathname === link.href;
+                      return (
                         <Link
-                        key={link.href}
-                        href={link.href}
-                        className="text-lg font-medium text-foreground/80 hover:text-foreground transition-colors"
+                          key={link.href}
+                          href={link.href}
+                          className={cn(
+                            "text-lg font-medium transition-colors hover:text-foreground",
+                            isActive ? "text-foreground" : "text-foreground/80"
+                          )}
                         >
-                        {link.label}
+                          {link.label}
                         </Link>
-                    ))}
+                      );
+                    })}
                     </nav>
                 </SheetContent>
                 </Sheet>
