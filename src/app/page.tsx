@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { ArrowRight } from "lucide-react";
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-1");
   const featuredFoods = foodItems.slice(0, 4);
-  const featuredCategories = categories.filter(c => c.name !== 'Dishes').slice(0, 4);
+  const featuredCategories = categories.slice(0, 4);
 
   return (
     <div className="flex flex-col">
