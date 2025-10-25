@@ -2,25 +2,23 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, limit } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { categories, foodItems } from "@/lib/data";
 import type { Category, FoodItem } from "@/lib/data";
 import { FoodCard } from "@/components/FoodCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UserReview } from "@/components/UserReview";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-1");
-  const firestore = useFirestore();
 
-  const categoriesQuery = useMemoFirebase(() => query(collection(firestore, "categories"), limit(4)), [firestore]);
-  const { data: featuredCategories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
-
-  const foodItemsQuery = useMemoFirebase(() => query(collection(firestore, "menu_items"), limit(4)), [firestore]);
-  const { data: featuredFoods, isLoading: foodsLoading } = useCollection<FoodItem>(foodItemsQuery);
+  const featuredCategories: Category[] = categories.slice(0, 4);
+  const featuredFoods: FoodItem[] = foodItems.slice(0, 4);
+  const categoriesLoading = false;
+  const foodsLoading = false;
 
 
   return (
@@ -88,6 +86,16 @@ export default function Home() {
                 View Full Menu <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
+          </div>
+        </div>
+      </section>
+
+       {/* User Review Section */}
+       <section className="py-16 bg-background">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-2">What Our Customers Say</h2>
+          <div className="mt-8 max-w-2xl mx-auto">
+            <UserReview />
           </div>
         </div>
       </section>

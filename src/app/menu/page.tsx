@@ -1,46 +1,36 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
-import { useFirestore } from "@/firebase/provider";
+import { categories as allCategories, foodItems as allFoodItems } from "@/lib/data";
 import type { Category, FoodItem } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { MenuList } from "@/components/MenuList";
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const firestore = useFirestore();
 
-  const categoriesQuery = useMemoFirebase(() => collection(firestore, "categories"), [firestore]);
-  const { data: categories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
-
-  const foodItemsQuery = useMemoFirebase(() => {
-    if (selectedCategory) {
-      // Note: The 'in' operator is limited to 10 items in the array.
-      // For more items, a different data model/query strategy would be needed.
-      return query(collection(firestore, "menu_items"), where("categoryIds", "array-contains", selectedCategory));
+  const foodItems = useMemo(() => {
+    if (!selectedCategory) {
+      return allFoodItems;
     }
-    return collection(firestore, "menu_items");
-  }, [firestore, selectedCategory]);
-
-  const { data: foodItems, isLoading: itemsLoading } = useCollection<FoodItem>(foodItemsQuery);
+    return allFoodItems.filter((item) =>
+      item.categoryIds.includes(selectedCategory)
+    );
+  }, [selectedCategory]);
 
   const displayedCategories = useMemo(() => {
-    if (!categories) return [];
+    if (!allCategories) return [];
     if (selectedCategory) {
-      // Find the category object that matches the selected category ID
-      const activeCategory = categories.find(c => c.id === selectedCategory);
+      const activeCategory = allCategories.find(c => c.id === selectedCategory);
       return activeCategory ? [activeCategory] : [];
     }
-    return categories;
-  }, [categories, selectedCategory]);
-
+    return allCategories;
+  }, [selectedCategory]);
 
   return (
     <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold text-center mb-8">Our Menu</h1>
-      
+
       <div className="flex justify-center flex-wrap gap-2 mb-12">
         <Button
           onClick={() => setSelectedCategory(null)}
@@ -48,7 +38,7 @@ export default function MenuPage() {
         >
           All
         </Button>
-        {categories && categories.map((category: Category) => (
+        {allCategories.map((category: Category) => (
           <Button
             key={category.id}
             onClick={() => setSelectedCategory(category.id)}
@@ -59,7 +49,7 @@ export default function MenuPage() {
         ))}
       </div>
 
-      <MenuList items={foodItems || []} categories={displayedCategories || []} isLoading={categoriesLoading || itemsLoading} />
+      <MenuList items={foodItems} categories={displayedCategories} isLoading={false} />
     </div>
   );
 }
