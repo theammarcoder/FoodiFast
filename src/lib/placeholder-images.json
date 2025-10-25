@@ -65,6 +65,42 @@
       "description": "Static map image for contact page.",
       "imageUrl": "https://images.unsplash.com/photo-1476385822777-70eabacbd41f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjaXR5JTIwbWFwfGVufDB8fHx8MTc2MTM5OTk4MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "city map"
+    },
+    {
+      "id": "dishes-cat",
+      "description": "Icon for dishes category.",
+      "imageUrl": "https://images.unsplash.com/photo-1696805566858-fe4a670d5df3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmb29kJTIwZGlzaGVzfGVufDB8fHx8MTc2MTQwNDAxOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "food dishes"
+    },
+    {
+      "id": "pasta",
+      "description": "A bowl of creamy tomato pasta.",
+      "imageUrl": "https://images.unsplash.com/photo-1654708460950-9cb4b0728f23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwYXN0YSUyMGJvd2x8ZW58MHx8fHwxNzYxMzg5NTA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pasta bowl"
+    },
+    {
+      "id": "soup",
+      "description": "A bowl of hearty chicken soup.",
+      "imageUrl": "https://images.unsplash.com/photo-1666819632298-fe15dc7d4c34?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzb3VwJTIwYm93bHxlbnwwfHx8fDE3NjEzMDI5NDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soup bowl"
+    },
+    {
+      "id": "sandwich",
+      "description": "A club sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1567234669013-216f3a40e02e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjbHViJTIwc2FuZHdpY2h8ZW58MHx8fHwxNzYxMzU2Mzg1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "club sandwich"
+    },
+    {
+      "id": "macaroni",
+      "description": "A bowl of mac and cheese.",
+      "imageUrl": "https://images.unsplash.com/photo-1607127368565-0fc09ac36028?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtYWMlMjBjaGVlc2V8ZW58MHx8fHwxNzYxNDA0MDE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mac cheese"
+    },
+    {
+      "id": "fries",
+      "description": "A serving of french fries.",
+      "imageUrl": "https://images.unsplash.com/photo-1598998834333-c0b91bc9b2a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmcmVuY2glMjBmcmllc3xlbnwwfHx8fDE3NjEzMjc4NDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "french fries"
     }
   ]
 }

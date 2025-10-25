@@ -3,13 +3,13 @@ export type FoodItem = {
   name: string;
   description: string;
   price: number;
-  category: 'Pizza' | 'Burgers' | 'Desserts' | 'Drinks';
+  category: 'Pizza' | 'Burgers' | 'Desserts' | 'Drinks' | 'Dishes';
   imageId: string;
 };
 
 export type Category = {
   id: string;
-  name: 'Pizza' | 'Burgers' | 'Desserts' | 'Drinks';
+  name: 'Pizza' | 'Burgers' | 'Desserts' | 'Drinks' | 'Dishes';
   imageId: string;
 };
 
@@ -18,6 +18,7 @@ export const categories: Category[] = [
   { id: 'cat-2', name: 'Burgers', imageId: 'burger-cat' },
   { id: 'cat-3', name: 'Desserts', imageId: 'dessert-cat' },
   { id: 'cat-4', name: 'Drinks', imageId: 'drinks-cat' },
+  { id: 'cat-5', name: 'Dishes', imageId: 'dishes-cat' },
 ];
 
 export const foodItems: FoodItem[] = [
@@ -68,5 +69,45 @@ export const foodItems: FoodItem[] = [
     price: 12.99,
     category: 'Burgers',
     imageId: 'burger-cat',
+  },
+  {
+    id: 'food-7',
+    name: 'Creamy Tomato Pasta',
+    description: 'Delicious pasta in a rich and creamy tomato sauce.',
+    price: 13.50,
+    category: 'Dishes',
+    imageId: 'pasta',
+  },
+  {
+    id: 'food-8',
+    name: 'Hearty Chicken Soup',
+    description: 'A warm and comforting bowl of chicken and vegetable soup.',
+    price: 7.99,
+    category: 'Dishes',
+    imageId: 'soup',
+  },
+  {
+    id: 'food-9',
+    name: 'Club Sandwich',
+    description: 'Triple-decker sandwich with turkey, bacon, lettuce, and tomato.',
+    price: 11.25,
+    category: 'Dishes',
+    imageId: 'sandwich',
+  },
+  {
+    id: 'food-10',
+    name: 'Gourmet Mac & Cheese',
+    description: 'Creamy, cheesy, and baked to perfection.',
+    price: 10.99,
+    category: 'Dishes',
+    imageId: 'macaroni',
+  },
+  {
+    id: 'food-11',
+    name: 'Crispy French Fries',
+    description: 'Golden and crispy french fries, lightly salted.',
+    price: 4.50,
+    category: 'Dishes',
+    imageId: 'fries',
   },
 ];
