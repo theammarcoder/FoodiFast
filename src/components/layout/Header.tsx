@@ -28,7 +28,7 @@ const navLinks = [
 export function Header() {
   const { cart } = useCart();
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const user = useUser();
+  const { user } = useUser();
   const pathname = usePathname();
 
   return (
@@ -59,7 +59,7 @@ export function Header() {
         </nav>
 
         {/* Right-aligned Actions */}
-        <div className="flex items-center space-x-2 ml-auto">
+        <div className="flex flex-1 items-center justify-end space-x-2">
             <div className="hidden md:flex items-center justify-end space-x-2">
                 <Link href="/cart">
                 <Button variant="ghost" size="icon" aria-label="Shopping Cart">

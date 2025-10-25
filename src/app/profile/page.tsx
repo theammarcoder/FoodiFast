@@ -7,14 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Edit, LogOut } from "lucide-react";
-import { useAuth, useUser } from "@/firebase";
+import { useAuth } from "@/firebase";
+import { useUser as useAuthUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { signOut } from "firebase/auth";
 
 export default function ProfilePage() {
   const { toast } = useToast();
-  const user = useUser();
+  const user = useAuthUser();
   const auth = useAuth();
   const router = useRouter();
 
