@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/firebase";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,11 +11,14 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { X, Eye, EyeOff } from "lucide-react";
+import { doc, setDoc } from "firebase/firestore";
 
 export default function SignupPage() {
   const { toast } = useToast();
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -31,17 +34,41 @@ export default function SignupPage() {
       setError("Passwords do not match.");
       return;
     }
-    if (!auth) {
+    if (!auth || !firestore) {
       setError("Authentication service is not available.");
       return;
     }
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      
+      // Update Firebase auth profile
+      await updateProfile(user, { displayName: name });
+
+      // Create user document in Firestore
+      const userDocRef = doc(firestore, "users", user.uid);
+      const userData = {
+        name: name,
+        email: user.email,
+        phoneNumber: "",
+        profilePictureUrl: ""
+      };
+      
+      setDoc(userDocRef, userData, { merge: true }).catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: userDocRef.path,
+          operation: 'create',
+          requestResourceData: userData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
+
       toast({
         title: "Account Created",
         description: "You have successfully signed up.",
       });
       router.push("/profile");
+
     } catch (err: any) {
       const errorMessage = err.message || "An unexpected error occurred.";
       setError(errorMessage);
@@ -70,7 +97,13 @@ export default function SignupPage() {
           <form onSubmit={handleSignup} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" placeholder="Enter your name" required />
+              <Input 
+                id="name" 
+                placeholder="Enter your name" 
+                required 
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
