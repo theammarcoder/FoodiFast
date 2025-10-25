@@ -5,6 +5,7 @@ import type { FoodItem, Category } from "@/lib/data";
 import { FoodCard } from "./FoodCard";
 import { Card } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
+import { categories as allCategories } from "@/lib/data";
 
 type MenuListProps = {
   items: FoodItem[];
@@ -38,20 +39,9 @@ export function MenuList({ items, categories, isLoading }: MenuListProps) {
   }
 
   const itemsByCategory = useMemo(() => {
-    // If there are no categories passed, just return a single group with all items.
-    if (categories.length === 0 || categories.length === allCategories.length) {
-       return allCategories.reduce((acc, category) => {
-        const categoryItems = items.filter(
-          (item) => item.categoryIds.includes(category.id)
-        );
-        if (categoryItems.length > 0) {
-          acc[category.name] = categoryItems;
-        }
-        return acc;
-      }, {} as Record<string, FoodItem[]>);
-    }
+    const categoriesToDisplay = categories.length > 0 ? categories : allCategories;
 
-    return categories.reduce((acc, category) => {
+    return categoriesToDisplay.reduce((acc, category) => {
       const categoryItems = items.filter(
         (item) => item.categoryIds.includes(category.id)
       );
@@ -85,14 +75,3 @@ export function MenuList({ items, categories, isLoading }: MenuListProps) {
     </div>
   );
 }
-
-// Full list of categories to iterate over when grouping
-const allCategories: Category[] = [
-  { id: 'cat-1', name: 'Pizza', imageId: 'pizza-cat' },
-  { id: 'cat-2', name: 'Burgers', imageId: 'burger-cat' },
-  { id: 'cat-5', name: 'Pasta', imageId: 'pasta-cat' },
-  { id: 'cat-6', name: 'Soups', imageId: 'soup-cat' },
-  { id: 'cat-7', name: 'Sandwiches', imageId: 'sandwich-cat' },
-  { id: 'cat-3', name: 'Desserts', imageId: 'dessert-cat' },
-  { id: 'cat-4', name: 'Drinks', imageId: 'drinks-cat' },
-];
