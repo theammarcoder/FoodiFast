@@ -7,9 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Edit } from "lucide-react";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function ProfilePage() {
   const { toast } = useToast();
+  const avatarImage = PlaceHolderImages.find(p => p.id === 'about-team-1');
 
   const handleUpdateProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +31,7 @@ export default function ProfilePage() {
         <CardContent className="space-y-6">
           <div className="flex items-center space-x-4">
             <Avatar className="h-24 w-24">
-              <AvatarImage src="https://picsum.photos/seed/avatar/200" alt="User avatar" data-ai-hint="person avatar"/>
+              {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt="User avatar" data-ai-hint={avatarImage.imageHint} />}
               <AvatarFallback>
                 <User className="h-12 w-12" />
               </AvatarFallback>

@@ -5,9 +5,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Utensils, Zap, Smile } from "lucide-react";
 
 const teamMembers = [
-  { name: "Alice Johnson", role: "CEO & Founder", imageId: "about-team" },
-  { name: "Bob Williams", role: "Head Chef", imageId: "about-team" },
-  { name: "Charlie Brown", role: "Lead Developer", imageId: "about-team" },
+  { name: "Alice Johnson", role: "CEO & Founder", imageId: "about-team-1" },
+  { name: "Bob Williams", role: "Head Chef", imageId: "about-team-2" },
+  { name: "Charlie Brown", role: "Lead Developer", imageId: "about-team-3" },
 ];
 
 export default function AboutPage() {
@@ -55,13 +55,13 @@ export default function AboutPage() {
           <h2 className="text-3xl font-bold">Meet Our Team</h2>
           <p className="mt-2 text-muted-foreground">The people behind the plates.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-8">
-            {teamMembers.map((member, index) => {
+            {teamMembers.map((member) => {
               const image = PlaceHolderImages.find(p => p.id === member.imageId);
               return (
-                <Card key={index} className="text-center">
+                <Card key={member.name} className="text-center">
                   <CardContent className="flex flex-col items-center p-6">
                     <Avatar className="w-32 h-32 mb-4">
-                      {image && <AvatarImage src={`${image.imageUrl.slice(0, -8)}${300 + index}/${300 + index}`} alt={member.name} data-ai-hint={image.imageHint} />}
+                      {image && <AvatarImage src={image.imageUrl} alt={member.name} data-ai-hint={image.imageHint} />}
                       <AvatarFallback>{member.name.substring(0, 2)}</AvatarFallback>
                     </Avatar>
                     <h3 className="text-xl font-semibold">{member.name}</h3>

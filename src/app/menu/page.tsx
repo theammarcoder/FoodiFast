@@ -4,7 +4,7 @@ import { useState } from "react";
 import { foodItems, categories } from "@/lib/data";
 import type { Category } from "@/lib/data";
 import { Button } from "@/components/ui/button";
-import { PaginatedMenu } from "@/components/PaginatedMenu";
+import { MenuList } from "@/components/MenuList";
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -12,6 +12,10 @@ export default function MenuPage() {
   const filteredItems = selectedCategory
     ? foodItems.filter((item) => item.category === selectedCategory)
     : foodItems;
+
+  const displayedCategories = selectedCategory
+    ? categories.filter(c => c.name === selectedCategory)
+    : categories;
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -35,7 +39,7 @@ export default function MenuPage() {
         ))}
       </div>
 
-      <PaginatedMenu items={filteredItems} />
+      <MenuList items={filteredItems} categories={displayedCategories} />
     </div>
   );
 }
