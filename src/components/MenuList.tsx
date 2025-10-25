@@ -15,7 +15,7 @@ export function MenuList({ items, categories, isLoading }: MenuListProps) {
   // Group items by category
   const itemsByCategory = categories.reduce((acc, category) => {
     const categoryItems = items.filter(
-      (item) => item.category === category.name
+      (item) => item.categoryIds.includes(category.id)
     );
     if (categoryItems.length > 0) {
       acc[category.name] = categoryItems;

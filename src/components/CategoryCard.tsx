@@ -12,7 +12,7 @@ export function CategoryCard({ category }: CategoryCardProps) {
   const placeholder = PlaceHolderImages.find(p => p.id === category.imageId);
 
   return (
-    <Link href={`/menu?category=${category.name}`} className="group block">
+    <Link href={`/menu?category=${category.id}`} className="group block">
       <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
         <CardContent className="p-0 flex flex-col items-center justify-center">
           {placeholder && (

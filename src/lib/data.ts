@@ -4,7 +4,7 @@ export type FoodItem = {
   name: string;
   description: string;
   price: number;
-  category: 'Pizza' | 'Burgers' | 'Desserts' | 'Drinks' | 'Pasta' | 'Soups' | 'Sandwiches';
+  categoryIds: string[];
   imageId: string;
 };
 
@@ -30,7 +30,7 @@ export const foodItems: FoodItem[] = [
     name: 'Supreme Pizza',
     description: 'The ultimate pizza with all your favorite toppings.',
     price: 15.99,
-    category: 'Pizza',
+    categoryIds: ['cat-1'],
     imageId: 'pizza-1',
   },
   {
@@ -38,7 +38,7 @@ export const foodItems: FoodItem[] = [
     name: 'Veggie Pizza',
     description: 'A garden-fresh pizza loaded with colorful vegetables.',
     price: 14.99,
-    category: 'Pizza',
+    categoryIds: ['cat-1'],
     imageId: 'pizza-cat',
   },
   {
@@ -46,7 +46,7 @@ export const foodItems: FoodItem[] = [
     name: 'Pepperoni Pizza',
     description: 'Classic pizza with a generous helping of pepperoni.',
     price: 14.50,
-    category: 'Pizza',
+    categoryIds: ['cat-1'],
     imageId: 'pizza-2',
   },
   {
@@ -54,7 +54,7 @@ export const foodItems: FoodItem[] = [
     name: 'BBQ Chicken Pizza',
     description: 'Tangy BBQ sauce, grilled chicken, red onions, and cilantro.',
     price: 16.50,
-    category: 'Pizza',
+    categoryIds: ['cat-1'],
     imageId: 'pizza-3',
   },
   {
@@ -62,7 +62,7 @@ export const foodItems: FoodItem[] = [
     name: 'Hawaiian Pizza',
     description: 'A tropical delight with ham, pineapple, and mozzarella cheese.',
     price: 15.50,
-    category: 'Pizza',
+    categoryIds: ['cat-1'],
     imageId: 'pizza-4',
   },
   {
@@ -70,7 +70,7 @@ export const foodItems: FoodItem[] = [
     name: 'Classic Burger',
     description: 'A timeless classic with a juicy beef patty, cheese, and fresh vegetables.',
     price: 9.99,
-    category: 'Burgers',
+    categoryIds: ['cat-2'],
     imageId: 'burger-1',
   },
   {
@@ -78,7 +78,7 @@ export const foodItems: FoodItem[] = [
     name: 'Double Bacon Cheeseburger',
     description: 'For the hungry! Two patties, double cheese, and crispy bacon.',
     price: 12.99,
-    category: 'Burgers',
+    categoryIds: ['cat-2'],
     imageId: 'burger-cat',
   },
   {
@@ -86,7 +86,7 @@ export const foodItems: FoodItem[] = [
     name: 'Mushroom Swiss Burger',
     description: 'Sautéed mushrooms and melted Swiss cheese on a beef patty.',
     price: 11.50,
-    category: 'Burgers',
+    categoryIds: ['cat-2'],
     imageId: 'burger-2',
   },
   {
@@ -94,7 +94,7 @@ export const foodItems: FoodItem[] = [
     name: 'Spicy Jalapeño Burger',
     description: 'A fiery burger with jalapeños, pepper jack cheese, and spicy mayo.',
     price: 11.25,
-    category: 'Burgers',
+    categoryIds: ['cat-2'],
     imageId: 'burger-3',
   },
   {
@@ -102,7 +102,7 @@ export const foodItems: FoodItem[] = [
     name: 'Veggie Burger',
     description: 'A delicious plant-based patty with all the classic fixings.',
     price: 10.50,
-    category: 'Burgers',
+    categoryIds: ['cat-2'],
     imageId: 'burger-4',
   },
   {
@@ -110,7 +110,7 @@ export const foodItems: FoodItem[] = [
     name: 'Creamy Tomato Pasta',
     description: 'Delicious pasta in a rich and creamy tomato sauce.',
     price: 13.50,
-    category: 'Pasta',
+    categoryIds: ['cat-5'],
     imageId: 'pasta',
   },
   {
@@ -118,7 +118,7 @@ export const foodItems: FoodItem[] = [
     name: 'Gourmet Mac & Cheese',
     description: 'Creamy, cheesy, and baked to perfection with a breadcrumb crust.',
     price: 10.99,
-    category: 'Pasta',
+    categoryIds: ['cat-5'],
     imageId: 'macaroni',
   },
   {
@@ -126,7 +126,7 @@ export const foodItems: FoodItem[] = [
     name: 'Spaghetti Bolognese',
     description: 'Classic Italian pasta with a rich meat and tomato sauce.',
     price: 14.50,
-    category: 'Pasta',
+    categoryIds: ['cat-5'],
     imageId: 'pasta-2',
   },
   {
@@ -134,7 +134,7 @@ export const foodItems: FoodItem[] = [
     name: 'Chicken Alfredo',
     description: 'Fettuccine pasta with grilled chicken in a creamy Alfredo sauce.',
     price: 15.00,
-    category: 'Pasta',
+    categoryIds: ['cat-5'],
     imageId: 'pasta-3',
   },
   {
@@ -142,7 +142,7 @@ export const foodItems: FoodItem[] = [
     name: 'Pesto Pasta Primavera',
     description: 'Pasta with seasonal vegetables in a vibrant basil pesto sauce.',
     price: 13.75,
-    category: 'Pasta',
+    categoryIds: ['cat-5'],
     imageId: 'pasta-4',
   },
   {
@@ -150,7 +150,7 @@ export const foodItems: FoodItem[] = [
     name: 'Hearty Chicken Soup',
     description: 'A warm and comforting bowl of chicken and vegetable soup.',
     price: 7.99,
-    category: 'Soups',
+    categoryIds: ['cat-6'],
     imageId: 'soup',
   },
   {
@@ -158,7 +158,7 @@ export const foodItems: FoodItem[] = [
     name: 'Tomato Basil Soup',
     description: 'Classic creamy tomato soup with a hint of fresh basil.',
     price: 6.99,
-    category: 'Soups',
+    categoryIds: ['cat-6'],
     imageId: 'soup-2',
   },
   {
@@ -166,7 +166,7 @@ export const foodItems: FoodItem[] = [
     name: 'Broccoli Cheddar Soup',
     description: 'A rich and creamy soup with broccoli florets and sharp cheddar.',
     price: 7.50,
-    category: 'Soups',
+    categoryIds: ['cat-6'],
     imageId: 'soup-3',
   },
   {
@@ -174,7 +174,7 @@ export const foodItems: FoodItem[] = [
     name: 'French Onion Soup',
     description: 'Savory beef broth with caramelized onions, topped with cheese.',
     price: 8.50,
-    category: 'Soups',
+    categoryIds: ['cat-6'],
     imageId: 'soup-4',
   },
   {
@@ -182,7 +182,7 @@ export const foodItems: FoodItem[] = [
     name: 'Spicy Black Bean Soup',
     description: 'A hearty and spicy soup made with black beans and vegetables.',
     price: 7.25,
-    category: 'Soups',
+    categoryIds: ['cat-6'],
     imageId: 'soup-5',
   },
   {
@@ -190,7 +190,7 @@ export const foodItems: FoodItem[] = [
     name: 'Club Sandwich',
     description: 'Triple-decker sandwich with turkey, bacon, lettuce, and tomato.',
     price: 11.25,
-    category: 'Sandwiches',
+    categoryIds: ['cat-7'],
     imageId: 'sandwich',
   },
   {
@@ -198,7 +198,7 @@ export const foodItems: FoodItem[] = [
     name: 'Italian BMT Sandwich',
     description: 'Salami, pepperoni, and ham with fresh veggies and provolone cheese.',
     price: 10.75,
-    category: 'Sandwiches',
+    categoryIds: ['cat-7'],
     imageId: 'sandwich-2',
   },
   {
@@ -206,7 +206,7 @@ export const foodItems: FoodItem[] = [
     name: 'Grilled Cheese Sandwich',
     description: 'A classic comfort sandwich with melted cheddar cheese.',
     price: 7.50,
-    category: 'Sandwiches',
+    categoryIds: ['cat-7'],
     imageId: 'sandwich-3',
   },
   {
@@ -214,7 +214,7 @@ export const foodItems: FoodItem[] = [
     name: 'Caprese Sandwich',
     description: 'Fresh mozzarella, tomatoes, and basil with a balsamic glaze.',
     price: 9.50,
-    category: 'Sandwiches',
+    categoryIds: ['cat-7'],
     imageId: 'sandwich-4',
   },
   {
@@ -222,7 +222,7 @@ export const foodItems: FoodItem[] = [
     name: 'Roast Beef Sandwich',
     description: 'Tender roast beef with caramelized onions and horseradish sauce.',
     price: 11.75,
-    category: 'Sandwiches',
+    categoryIds: ['cat-7'],
     imageId: 'sandwich-5',
   },
   {
@@ -230,7 +230,7 @@ export const foodItems: FoodItem[] = [
     name: 'Molten Chocolate Lava Cake',
     description: 'Decadent chocolate cake with a gooey, molten center.',
     price: 6.99,
-    category: 'Desserts',
+    categoryIds: ['cat-3'],
     imageId: 'dessert-1',
   },
   {
@@ -238,7 +238,7 @@ export const foodItems: FoodItem[] = [
     name: 'New York Cheesecake',
     description: 'Creamy and rich cheesecake with a graham cracker crust.',
     price: 7.50,
-    category: 'Desserts',
+    categoryIds: ['cat-3'],
     imageId: 'dessert-2',
   },
   {
@@ -246,7 +246,7 @@ export const foodItems: FoodItem[] = [
     name: 'Apple Pie a la Mode',
     description: 'Warm apple pie served with a scoop of vanilla ice cream.',
     price: 6.50,
-    category: 'Desserts',
+    categoryIds: ['cat-3'],
     imageId: 'dessert-3',
   },
   {
@@ -254,7 +254,7 @@ export const foodItems: FoodItem[] = [
     name: 'Tiramisu',
     description: 'A classic Italian dessert with coffee-soaked ladyfingers.',
     price: 7.25,
-    category: 'Desserts',
+    categoryIds: ['cat-3'],
     imageId: 'dessert-4',
   },
   {
@@ -262,7 +262,7 @@ export const foodItems: FoodItem[] = [
     name: 'Red Velvet Cake',
     description: 'A moist red velvet cake with cream cheese frosting.',
     price: 6.75,
-    category: 'Desserts',
+    categoryIds: ['cat-3'],
     imageId: 'dessert-5',
   },
   {
@@ -270,7 +270,7 @@ export const foodItems: FoodItem[] = [
     name: 'Artisanal Iced Tea',
     description: 'Freshly brewed and perfectly sweetened for a refreshing sip.',
     price: 3.49,
-    category: 'Drinks',
+    categoryIds: ['cat-4'],
     imageId: 'drink-1',
   },
   {
@@ -278,7 +278,7 @@ export const foodItems: FoodItem[] = [
     name: 'Freshly Squeezed Lemonade',
     description: 'A refreshing and tangy drink made with fresh lemons.',
     price: 3.25,
-    category: 'Drinks',
+    categoryIds: ['cat-4'],
     imageId: 'drink-2',
   },
   {
@@ -286,7 +286,7 @@ export const foodItems: FoodItem[] = [
     name: 'Classic Milkshake',
     description: 'A creamy milkshake available in chocolate, vanilla, or strawberry.',
     price: 4.50,
-    category: 'Drinks',
+    categoryIds: ['cat-4'],
     imageId: 'drink-3',
   },
   {
@@ -294,7 +294,7 @@ export const foodItems: FoodItem[] = [
     name: 'Craft Soda',
     description: 'A selection of unique and flavorful craft sodas.',
     price: 2.99,
-    category: 'Drinks',
+    categoryIds: ['cat-4'],
     imageId: 'drink-4',
   },
   {
@@ -302,7 +302,7 @@ export const foodItems: FoodItem[] = [
     name: 'Iced Coffee',
     description: 'A cold and refreshing coffee drink, perfect for any time of day.',
     price: 3.75,
-    category: 'Drinks',
+    categoryIds: ['cat-4'],
     imageId: 'drink-5',
   },
 ];

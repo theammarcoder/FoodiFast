@@ -17,7 +17,9 @@ export default function MenuPage() {
 
   const foodItemsQuery = useMemoFirebase(() => {
     if (selectedCategory) {
-      return query(collection(firestore, "menu_items"), where("category", "==", selectedCategory));
+      // Note: The 'in' operator is limited to 10 items in the array.
+      // For more items, a different data model/query strategy would be needed.
+      return query(collection(firestore, "menu_items"), where("categoryIds", "array-contains", selectedCategory));
     }
     return collection(firestore, "menu_items");
   }, [firestore, selectedCategory]);
@@ -27,7 +29,9 @@ export default function MenuPage() {
   const displayedCategories = useMemo(() => {
     if (!categories) return [];
     if (selectedCategory) {
-      return categories.filter(c => c.name === selectedCategory);
+      // Find the category object that matches the selected category ID
+      const activeCategory = categories.find(c => c.id === selectedCategory);
+      return activeCategory ? [activeCategory] : [];
     }
     return categories;
   }, [categories, selectedCategory]);
@@ -47,8 +51,8 @@ export default function MenuPage() {
         {categories && categories.map((category: Category) => (
           <Button
             key={category.id}
-            onClick={() => setSelectedCategory(category.name)}
-            variant={selectedCategory === category.name ? "default" : "outline"}
+            onClick={() => setSelectedCategory(category.id)}
+            variant={selectedCategory === category.id ? "default" : "outline"}
           >
             {category.name}
           </Button>
