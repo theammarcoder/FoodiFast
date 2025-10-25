@@ -3,13 +3,15 @@
 import type { FoodItem, Category } from "@/lib/data";
 import { FoodCard } from "./FoodCard";
 import { Card } from "./ui/card";
+import { Skeleton } from "./ui/skeleton";
 
 type MenuListProps = {
   items: FoodItem[];
   categories: Category[];
+  isLoading: boolean;
 };
 
-export function MenuList({ items, categories }: MenuListProps) {
+export function MenuList({ items, categories, isLoading }: MenuListProps) {
   // Group items by category
   const itemsByCategory = categories.reduce((acc, category) => {
     const categoryItems = items.filter(
@@ -20,6 +22,30 @@ export function MenuList({ items, categories }: MenuListProps) {
     }
     return acc;
   }, {} as Record<string, FoodItem[]>);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-12">
+        {[...Array(2)].map((_, i) => (
+          <div key={i}>
+            <Skeleton className="h-8 w-1/4 mb-6" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+              {[...Array(4)].map((_, j) => (
+                <Card key={j}>
+                  <Skeleton className="h-48 w-full" />
+                  <div className="p-4 space-y-2">
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-6 w-1/4 mt-2" />
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div>

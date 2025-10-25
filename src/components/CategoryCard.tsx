@@ -24,6 +24,7 @@ export function CategoryCard({ category }: CategoryCardProps) {
                 style={{ objectFit: 'cover' }}
                 data-ai-hint={placeholder.imageHint}
                 className="transition-transform duration-300 group-hover:scale-105"
+                sizes="(max-width: 768px) 50vw, 25vw"
               />
             </div>
           )}

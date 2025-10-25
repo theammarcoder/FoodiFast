@@ -1,21 +1,37 @@
 "use client";
 
-import { useState } from "react";
-import { foodItems, categories } from "@/lib/data";
-import type { Category } from "@/lib/data";
+import { useState, useMemo } from "react";
+import { useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { useFirestore } from "@/firebase/provider";
+import type { Category, FoodItem } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { MenuList } from "@/components/MenuList";
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const firestore = useFirestore();
 
-  const filteredItems = selectedCategory
-    ? foodItems.filter((item) => item.category === selectedCategory)
-    : foodItems;
+  const categoriesQuery = useMemoFirebase(() => collection(firestore, "categories"), [firestore]);
+  const { data: categories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
 
-  const displayedCategories = selectedCategory
-    ? categories.filter(c => c.name === selectedCategory)
-    : categories;
+  const foodItemsQuery = useMemoFirebase(() => {
+    if (selectedCategory) {
+      return query(collection(firestore, "menu_items"), where("category", "==", selectedCategory));
+    }
+    return collection(firestore, "menu_items");
+  }, [firestore, selectedCategory]);
+
+  const { data: foodItems, isLoading: itemsLoading } = useCollection<FoodItem>(foodItemsQuery);
+
+  const displayedCategories = useMemo(() => {
+    if (!categories) return [];
+    if (selectedCategory) {
+      return categories.filter(c => c.name === selectedCategory);
+    }
+    return categories;
+  }, [categories, selectedCategory]);
+
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -28,7 +44,7 @@ export default function MenuPage() {
         >
           All
         </Button>
-        {categories.map((category: Category) => (
+        {categories && categories.map((category: Category) => (
           <Button
             key={category.id}
             onClick={() => setSelectedCategory(category.name)}
@@ -39,7 +55,7 @@ export default function MenuPage() {
         ))}
       </div>
 
-      <MenuList items={filteredItems} categories={displayedCategories} />
+      <MenuList items={foodItems || []} categories={displayedCategories || []} isLoading={categoriesLoading || itemsLoading} />
     </div>
   );
 }

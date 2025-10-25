@@ -1,18 +1,27 @@
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, limit } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { categories, foodItems } from "@/lib/data";
+import type { Category, FoodItem } from "@/lib/data";
 import { FoodCard } from "@/components/FoodCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ArrowRight } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-1");
-  const featuredFoods = foodItems.slice(0, 4);
-  const featuredCategories = categories.slice(0, 4);
+  const firestore = useFirestore();
+
+  const categoriesQuery = useMemoFirebase(() => query(collection(firestore, "categories"), limit(4)), [firestore]);
+  const { data: featuredCategories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
+
+  const foodItemsQuery = useMemoFirebase(() => query(collection(firestore, "menu_items"), limit(4)), [firestore]);
+  const { data: featuredFoods, isLoading: foodsLoading } = useCollection<FoodItem>(foodItemsQuery);
+
 
   return (
     <div className="flex flex-col">
@@ -48,9 +57,13 @@ export default function Home() {
           <h2 className="text-3xl font-bold text-center mb-2">Explore Categories</h2>
           <p className="text-center text-muted-foreground mb-8">Find the food that you love.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
-            {featuredCategories.map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
+            {categoriesLoading ? (
+              [...Array(4)].map((_, i) => <Skeleton key={i} className="h-56 w-full" />)
+            ) : (
+              featuredCategories?.map((category) => (
+                <CategoryCard key={category.id} category={category} />
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -61,9 +74,13 @@ export default function Home() {
           <h2 className="text-3xl font-bold text-center mb-2">Popular Dishes</h2>
            <p className="text-center text-muted-foreground mb-8">Our customers' top picks.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {featuredFoods.map((item) => (
-              <FoodCard key={item.id} item={item} />
-            ))}
+            {foodsLoading ? (
+              [...Array(4)].map((_, i) => <Skeleton key={i} className="h-96 w-full" />)
+            ) : (
+              featuredFoods?.map((item) => (
+                <FoodCard key={item.id} item={item} />
+              ))
+            )}
           </div>
           <div className="text-center mt-12">
             <Button asChild variant="outline">
