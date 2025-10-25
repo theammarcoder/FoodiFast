@@ -3,14 +3,14 @@
  * @fileOverview An AI flow for cropping an image to a detected face.
  *
  * - cropToFace - A function that takes an image data URI and returns a cropped version.
- * - CropToFaceInputSchema - The input type for the cropToFace function.
- * - CropToFaceOutputSchema - The return type for the cropToFace function.
+ * - CropToFaceInput - The input type for the cropToFace function.
+ * - CropToFaceOutput - The return type for the cropToFace function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const CropToFaceInputSchema = z.object({
+const CropToFaceInputSchema = z.object({
   imageDataUri: z
     .string()
     .describe(
@@ -19,7 +19,7 @@ export const CropToFaceInputSchema = z.object({
 });
 export type CropToFaceInput = z.infer<typeof CropToFaceInputSchema>;
 
-export const CropToFaceOutputSchema = z.object({
+const CropToFaceOutputSchema = z.object({
   croppedImageUri: z
     .string()
     .describe('The cropped image as a data URI.'),
