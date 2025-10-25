@@ -30,12 +30,12 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
         {/* Logo */}
-        <div className="mr-4 hidden md:flex">
+        <div className="flex">
           <Logo />
         </div>
 
         {/* Mobile Menu */}
-        <div className="md:hidden">
+        <div className="md:hidden ml-auto">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -65,10 +65,10 @@ export function Header() {
           </Sheet>
         </div>
 
-        {/* Spacer to push nav to center and actions to right */}
-        <div className="hidden md:flex flex-1 items-center justify-between">
+        {/* Desktop Navigation and Actions */}
+        <div className="hidden md:flex flex-1 items-center justify-end">
           {/* Centered Desktop Navigation */}
-          <nav className="flex items-center space-x-6 text-sm font-medium">
+          <nav className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center space-x-6 text-sm font-medium">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -102,7 +102,7 @@ export function Header() {
         </div>
         
         {/* Mobile right-aligned actions */}
-        <div className="flex flex-1 items-center justify-end space-x-2 md:hidden">
+        <div className="flex items-center space-x-2 md:hidden">
            <Link href="/cart">
             <Button variant="ghost" size="icon" aria-label="Shopping Cart">
               <ShoppingCart className="h-6 w-6" />
