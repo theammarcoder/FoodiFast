@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -54,13 +55,16 @@ export default function SignupPage() {
         profilePictureUrl: ""
       };
       
-      setDoc(userDocRef, userData, { merge: true }).catch((serverError) => {
+      // Await the setDoc to ensure the document is created before navigating
+      await setDoc(userDocRef, userData, { merge: true }).catch((serverError) => {
         const permissionError = new FirestorePermissionError({
           path: userDocRef.path,
           operation: 'create',
           requestResourceData: userData,
         });
         errorEmitter.emit('permission-error', permissionError);
+        // Re-throw the error to be caught by the outer try-catch block
+        throw permissionError;
       });
 
       toast({
