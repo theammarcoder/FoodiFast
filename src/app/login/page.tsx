@@ -83,7 +83,7 @@ export default function LoginPage() {
               <Input 
                 id="password" 
                 type="password" 
-                placeholder="Pass"
+                placeholder="Enter your password"
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

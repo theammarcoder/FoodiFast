@@ -85,7 +85,7 @@ export default function SignupPage() {
               <Input 
                 id="password" 
                 type="password" 
-                placeholder="Pass"
+                placeholder="Enter your password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -96,7 +96,7 @@ export default function SignupPage() {
               <Input 
                 id="confirm-password" 
                 type="password" 
-                placeholder="Pass"
+                placeholder="Enter your password"
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
