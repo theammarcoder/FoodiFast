@@ -128,7 +128,7 @@ export default function ProfilePage() {
           });
         } catch (error: any) {
           console.error("Error during image processing/upload:", error);
-          if (error.message && error.message.includes('429')) {
+          if (error.message && (error.message.includes('429') || error.message.includes('RATE_LIMIT_EXCEEDED'))) {
              toast({
               title: "Image Processing Failed",
               description: "The service is currently experiencing high demand. Please try again later.",

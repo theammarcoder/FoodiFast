@@ -33,22 +33,31 @@ const cropToFaceFlow = ai.defineFlow(
     outputSchema: CropToFaceOutputSchema,
   },
   async (input) => {
-    const { media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
-      prompt: [
-        { media: { url: input.imageDataUri } },
-        { text: 'Crop this image to the subject\'s face. The output image must be a square.' },
-      ],
-      config: {
-        responseModalities: ['IMAGE'],
-      },
-    });
+    try {
+      const { media } = await ai.generate({
+        model: 'googleai/gemini-2.5-flash-image-preview',
+        prompt: [
+          { media: { url: input.imageDataUri } },
+          { text: 'Crop this image to the subject\'s face. The output image must be a square.' },
+        ],
+        config: {
+          responseModalities: ['IMAGE'],
+        },
+      });
 
-    if (!media?.url) {
-      throw new Error('Image generation failed or did not return an image.');
+      if (!media?.url) {
+        throw new Error('Image generation failed or did not return an image.');
+      }
+
+      return { croppedImageUri: media.url };
+    } catch (error: any) {
+      if (error.message && error.message.includes('429')) {
+        // Re-throw a more specific error for the client to handle
+        throw new Error('RATE_LIMIT_EXCEEDED');
+      }
+      // Re-throw other errors
+      throw error;
     }
-
-    return { croppedImageUri: media.url };
   }
 );
 
