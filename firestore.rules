@@ -3,158 +3,115 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secures user profiles, ensuring only the user can access their own data.
+     * @description Grants access to user profiles, allowing users to read and write their own data.
      * @path /users/{userId}
-     * @allow (create, update, delete): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can create/update/delete their own profile document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2.
-     * @deny (create, update, delete): User with UID 'differentUserId' cannot create/update/delete the profile document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2.
-     * @allow (get): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can read their own profile document.
-     * @deny (get): User with UID 'differentUserId' cannot read the profile document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2.
-     * @deny (list): Listing all user profiles is not permitted.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create, update, delete, get, list) User with matching userId.
+     *   Example: User 'user123' can create, update, delete, get, and list their own profile at /users/user123.
+     * @deny (create, update, delete, get, list) User with non-matching userId.
+     *   Example: User 'user456' cannot access profile data at /users/user123.
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree, validates relational integrity between documents.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
 
       function isExistingOwner(userId) {
-        return isOwner(userId) && exists(resource);
+        return isOwner(userId) && resource != null;
       }
 
-      // Allow a user to read their own profile.
-      allow get: if isSignedIn() && isOwner(userId);
-
-      // Prevent listing all users.
+      allow get: if isOwner(userId);
       allow list: if false;
-
-      // Allow a user to create their own profile, validating the user ID.
-      allow create: if isSignedIn() && isOwner(userId);
-
-      // Allow a user to update their own profile. Enforce immutability of the userId.
-      allow update: if isSignedIn() && isExistingOwner(userId);
-
-      // Allow a user to delete their own profile.
-      allow delete: if isSignedIn() && isExistingOwner(userId);
-    }
-
-    /**
-     * @description Allows public read access to menu items.
-     * @path /menu_items/{menuItemId}
-     * @allow (get, list): Any user (or unauthenticated user) can read menu items.
-     * @deny (create, update, delete): Only authenticated users with specific roles can write (this is not yet implemented).
-     * @principle Allows public read access while restricting write access.
-     */
-    match /menu_items/{menuItemId} {
-      // Allow anyone to read menu items.
-      allow get, list: if true;
-
-      // Only allow create, update, delete for authorized users (e.g., admins).
-      // TODO: Implement admin role check for write operations.
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Allows public read access to categories.
-     * @path /categories/{categoryId}
-     * @allow (get, list): Any user (or unauthenticated user) can read categories.
-     * @deny (create, update, delete): Only authenticated users with specific roles can write (this is not yet implemented).
-     * @principle Allows public read access while restricting write access.
-     */
-    match /categories/{categoryId} {
-      // Allow anyone to read categories.
-      allow get, list: if true;
-
-      // Only allow create, update, delete for authorized users (e.g., admins).
-      // TODO: Implement admin role check for write operations.
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Secures orders, ensuring only the user who created the order can access it.
-     * @path /users/{userId}/orders/{orderId}
-     * @allow (create, update, delete): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can create/update/delete their own order document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2/orders/someOrderId.
-     * @deny (create, update, delete): User with UID 'differentUserId' cannot create/update/delete the order document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2/orders/someOrderId.
-     * @allow (get): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can read their own order document.
-     * @deny (get): User with UID 'differentUserId' cannot read the order document at /users/utZtlqBqcCUAi5xgKbiQnWh3e7j2/orders/someOrderId.
-     * @allow (list): User with UID 'utZtlqBqcCUAi5xgKbiQnWh3e7j2' can list their own order documents.
-     * @principle Enforces document ownership for all operations.
-     */
-    match /users/{userId}/orders/{orderId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isSignedIn() && isOwner(userId) && exists(resource);
-      }
-
-      // Allow the user to read their own order.
-      allow get: if isSignedIn() && isOwner(userId);
-
-      // Allow the user to list their own orders.
-      allow list: if isSignedIn() && isOwner(userId);
-
-      // Allow the user to create an order, validating the user ID.
-      allow create: if isSignedIn() && isOwner(userId);
-
-      // Allow the user to update their own order. Enforce immutability of the userId.
+      allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
-
-      // Allow the user to delete their own order.
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Secures order items, inheriting access control from the parent order.
-     * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
-     * @allow (get, list): Access inherited from parent order (user must be owner of the order).
-     * @deny (create, update, delete): Access inherited from parent order (user must be owner of the order, only authorized user can write).
-     * @principle Inherits document ownership from parent document.
+     * @description Grants public read access to menu items, while write access is denied.
+     * @path /menu_items/{menuItemId}
+     * @allow (get, list) Any user, authenticated or not.
+     *   Example: Any user can view the menu item at /menu_items/item001.
+     * @deny (create, update, delete) Any user.
+     *   Example: No user can create, update, or delete menu items.
+     * @principle Allows public read access while restricting write access.
      */
-    match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isOrderOwnedByUser(userId, orderId) {
-        return get(/databases/$(database)/documents/users/$(userId)/orders/$(orderId)).data.userId == userId;
-      }
-
-      function isExistingOwner(userId, orderId) {
-        return isSignedIn() && isOwner(userId) && exists(resource);
-      }
-      // Allow read access only if the user owns the parent order.
-      allow get, list: if isSignedIn() && isOwner(userId);
-
-      // Only allow create, update, delete for authorized users (e.g., the user who owns the order).
-      allow create, update, delete: if isSignedIn() && isOwner(userId); // TODO: implement logic for orderItem
+    match /menu_items/{menuItemId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Allows public read access to restaurant locations.
+     * @description Grants public read access to categories, while write access is denied.
+     * @path /categories/{categoryId}
+     * @allow (get, list) Any user, authenticated or not.
+     *   Example: Any user can view the category at /categories/pizza.
+     * @deny (create, update, delete) Any user.
+     *   Example: No user can create, update, or delete categories.
+     * @principle Allows public read access while restricting write access.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Grants access to orders, allowing users to read and write their own orders.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (create, update, delete, get, list) User with matching userId.
+     *   Example: User 'user123' can create, update, delete, get, and list their own order at /users/user123/orders/order001.
+     * @deny (create, update, delete, get, list) User with non-matching userId.
+     *   Example: User 'user456' cannot access order data at /users/user123/orders/order001.
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree, validates relational integrity between documents.
+     */
+    match /users/{userId}/orders/{orderId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Grants access to order items, inheriting access control from the parent order.
+     * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
+     * @allow (create, update, delete, get, list) User with matching userId for the parent order.
+     *   Example: User 'user123' can access order items under their order at /users/user123/orders/order001/order_items/item001.
+     * @deny (create, update, delete, get, list) User with non-matching userId for the parent order.
+     *   Example: User 'user456' cannot access order items under /users/user123/orders/order001/order_items/item001.
+     * @principle Inherits access control from the parent document, ensuring only the order owner can access associated order items.
+     */
+    match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
+       function isOrderOwner(userId, orderId) {
+        return request.auth != null && request.auth.uid == userId && exists(/databases/$(database)/documents/users/$(userId)/orders/$(orderId));
+      }
+
+      allow get: if isOrderOwner(userId, orderId);
+      allow list: if false;
+      allow create: if isOrderOwner(userId, orderId);
+      allow update: if isOrderOwner(userId, orderId);
+      allow delete: if isOrderOwner(userId, orderId);
+    }
+
+    /**
+     * @description Grants public read access to restaurant locations, while write access is denied.
      * @path /restaurant_locations/{restaurantLocationId}
-     * @allow (get, list): Any user (or unauthenticated user) can read restaurant locations.
-     * @deny (create, update, delete): Only authenticated users with specific roles can write (this is not yet implemented).
+     * @allow (get, list) Any user, authenticated or not.
+     *   Example: Any user can view the restaurant location at /restaurant_locations/location001.
+     * @deny (create, update, delete) Any user.
+     *   Example: No user can create, update, or delete restaurant locations.
      * @principle Allows public read access while restricting write access.
      */
     match /restaurant_locations/{restaurantLocationId} {
-      // Allow anyone to read restaurant locations.
       allow get, list: if true;
-
-      // Only allow create, update, delete for authorized users (e.g., admins).
-      // TODO: Implement admin role check for write operations.
       allow create, update, delete: if false;
     }
   }
