@@ -97,7 +97,7 @@ export default function ProfilePage() {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !user) return;
+    if (!file || !user || !firestore) return;
 
     setIsUploading(true);
 
@@ -133,20 +133,38 @@ export default function ProfilePage() {
           });
         } catch (error: any) {
           console.error("Error during image processing/upload:", error);
-          toast({
-            title: "Image Upload Failed",
-            description: error.message || "Could not process or save your new picture.",
-            variant: "destructive",
-          });
+          // Check for a specific rate limit error message
+          if (error.message && error.message.includes('429')) {
+             toast({
+              title: "Image Processing Failed",
+              description: "The service is currently experiencing high demand. Please try again later.",
+              variant: "destructive",
+            });
+          } else {
+            toast({
+              title: "Image Upload Failed",
+              description: error.message || "Could not process or save your new picture.",
+              variant: "destructive",
+            });
+          }
         } finally {
           setIsUploading(false);
         }
       };
+      reader.onerror = (error) => {
+        console.error("Error reading file:", error);
+        toast({
+          title: "File Error",
+          description: "Could not read the selected file.",
+          variant: "destructive",
+        });
+        setIsUploading(false);
+      };
     } catch (error: any) {
-      console.error("Error reading file:", error);
+      console.error("Initial file handling error:", error);
       toast({
         title: "File Error",
-        description: "Could not read the selected file.",
+        description: "An unexpected error occurred while handling the file.",
         variant: "destructive",
       });
       setIsUploading(false);
@@ -156,7 +174,10 @@ export default function ProfilePage() {
   if (user === undefined) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p>Loading...</p>
+        <div className="flex items-center space-x-2">
+            <Loader2 className="h-8 w-8 animate-spin" />
+            <p className="text-lg">Loading...</p>
+        </div>
       </div>
     );
   }
