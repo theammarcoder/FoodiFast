@@ -29,6 +29,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
+        {/* Logo */}
         <div className="mr-4 hidden md:flex">
           <Logo />
         </div>
@@ -64,21 +65,45 @@ export function Header() {
           </Sheet>
         </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center space-x-6 text-sm font-medium md:flex flex-1">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:text-foreground/80 text-foreground/60"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        {/* Spacer to push nav to center and actions to right */}
+        <div className="hidden md:flex flex-1 items-center justify-between">
+          {/* Centered Desktop Navigation */}
+          <nav className="flex items-center space-x-6 text-sm font-medium">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="transition-colors hover:text-foreground/80 text-foreground/60"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
 
-        <div className="flex flex-1 items-center justify-end space-x-2">
-          <Link href="/cart">
+          {/* Right-aligned actions */}
+          <div className="flex items-center justify-end space-x-2">
+            <Link href="/cart">
+              <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+                <ShoppingCart className="h-6 w-6" />
+                {cartItemCount > 0 && (
+                  <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                    {cartItemCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
+            <Link href="/profile">
+              <Button variant="ghost" size="icon" aria-label="User Profile">
+                <User className="h-6 w-6" />
+              </Button>
+            </Link>
+            <DarkModeToggle />
+          </div>
+        </div>
+        
+        {/* Mobile right-aligned actions */}
+        <div className="flex flex-1 items-center justify-end space-x-2 md:hidden">
+           <Link href="/cart">
             <Button variant="ghost" size="icon" aria-label="Shopping Cart">
               <ShoppingCart className="h-6 w-6" />
               {cartItemCount > 0 && (
