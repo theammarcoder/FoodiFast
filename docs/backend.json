@@ -233,6 +233,47 @@
         "latitude",
         "longitude"
       ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "Represents a user review.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the review."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who submitted the review."
+        },
+        "userName": {
+          "type": "string",
+          "description": "The name of the user who submitted the review."
+        },
+        "rating": {
+          "type": "number",
+          "description": "The star rating given by the user (1-5)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The user's comment."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time the review was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userName",
+        "rating",
+        "comment",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -350,8 +391,26 @@
             }
           ]
         }
+      },
+      {
+        "path": "/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Stores user reviews. Publicly readable, but only authenticated users can create their own reviews.",
+          "params": [
+            {
+              "name": "reviewId",
+              "description": "The unique identifier of the review."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the FoodieFast application, focusing on user, menu, order, and restaurant location data.  The structure adheres to the principles of Authorization Independence, Structural Segregation, and Access Modeling.  Private user data is stored under the `/users/{userId}` path. Menu items and categories are stored in root-level collections as all users will need access to these records.  Order data is stored within user subcollections to directly associate orders with users. Restaurant location data is also stored in a root-level collection.  This structure facilitates simple and robust security rules based primarily on `request.auth.uid` and denormalized data, avoiding complex `get()` calls.\n\n**Authorization Independence:** Ownership is expressed through path-based access (e.g., `/users/{userId}/orders/{orderId}`), making security rules straightforward.  Authorization context is denormalized where needed.\n\n**Structural Segregation:** Data with different access requirements are stored in separate collections. User-specific data (orders) are stored in `/users/{userId}` subcollections, while generally accessible data (menu items, categories, restaurant locations) are in root collections. This simplifies rules and prevents unintended access.\n\n**QAPs (Rules are not Filters):** Secure `list` operations are supported through structural segregation and path-based ownership. For instance, listing orders is restricted to the user who owns them through the `/users/{userId}/orders` path. Menu items, categories, and restaurant locations are accessible to all users, so listing them does not require filtering based on user roles."
+    "reasoning": "The Firestore data structure is designed to support the FoodieFast application, focusing on user, menu, order, and restaurant location data.  The structure adheres to the principles of Authorization Independence, Structural Segregation, and Access Modeling.  Private user data is stored under the `/users/{userId}` path. Menu items and categories are stored in root-level collections as all users will need access to these records.  Order data is stored within user subcollections to directly associate orders with users. Restaurant location data is also stored in a root-level collection.  This structure facilitates simple and robust security rules based primarily on `request.auth.uid` and denormalized data, avoiding complex `get()` calls.\n\n**Authorization Independence:** Ownership is expressed through path-based access (e.g., `/users/{userId}/orders/{orderId}`), making security rules straightforward.  Authorization context is denormalized where needed.\n\n**Structural Segregation:** Data with different access requirements are stored in separate collections. User-specific data (orders) are stored in `/users/{userId}` subcollections, while generally accessible data (menu items, categories, restaurant locations, and reviews) are in root collections. This simplifies rules and prevents unintended access.\n\n**QAPs (Rules are not Filters):** Secure `list` operations are supported through structural segregation and path-based ownership. For instance, listing orders is restricted to the user who owns them through the `/users/{userId}/orders` path. Menu items, categories, restaurant locations, and reviews are accessible to all users, so listing them does not require filtering based on user roles."
   }
 }
+
+    
