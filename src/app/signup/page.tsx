@@ -71,7 +71,7 @@ export default function SignupPage() {
         title: "Account Created",
         description: "You have successfully signed up.",
       });
-      router.push("/profile");
+      router.push("/");
 
     } catch (err: any) {
       const errorMessage = err.message || "An unexpected error occurred.";

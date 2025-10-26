@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -36,7 +37,7 @@ export default function LoginPage() {
         title: "Login Successful",
         description: "Welcome back!",
       });
-      router.push("/profile");
+      router.push("/");
     } catch (err: any) {
       const errorMessage = err.message || "An unexpected error occurred.";
       setError(errorMessage);
