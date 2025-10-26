@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -27,7 +28,7 @@ const navLinks = [
 
 export function Header() {
   const { cart } = useCart();
-  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
   const { user } = useUser();
   const pathname = usePathname();
 
