@@ -29,16 +29,21 @@ const navLinks = [
 
 export function Header() {
   const { cart } = useCart();
-  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
   const { user } = useUser();
   const pathname = usePathname();
+
+  // State to track if the component has mounted on the client
   const [isClient, setIsClient] = useState(false);
 
+  // Set isClient to true only after the component mounts on the client
   useEffect(() => {
     setIsClient(true);
   }, []);
 
+  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
+
   const renderAuthButton = () => {
+    // During SSR and initial client render, render nothing to avoid mismatch
     if (!isClient) {
       return (
         <Button asChild>
@@ -46,6 +51,8 @@ export function Header() {
         </Button>
       );
     }
+    
+    // Once mounted on client, render based on user state
     return user ? (
       <Link href="/profile">
         <Button variant="ghost" size="icon" aria-label="User Profile">
@@ -71,7 +78,6 @@ export function Header() {
       </Link>
     </Button>
   );
-
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
