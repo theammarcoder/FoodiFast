@@ -20,9 +20,8 @@ const CropToFaceInputSchema = z.object({
 export type CropToFaceInput = z.infer<typeof CropToFaceInputSchema>;
 
 const CropToFaceOutputSchema = z.object({
-  croppedImageUri: z
-    .string()
-    .describe('The cropped image as a data URI.'),
+  croppedImageUri: z.string().optional(),
+  error: z.string().optional(),
 });
 export type CropToFaceOutput = z.infer<typeof CropToFaceOutputSchema>;
 
@@ -46,17 +45,17 @@ const cropToFaceFlow = ai.defineFlow(
       });
 
       if (!media?.url) {
-        throw new Error('Image generation failed or did not return an image.');
+        return { error: 'Image generation failed or did not return an image.' };
       }
 
       return { croppedImageUri: media.url };
     } catch (error: any) {
       if (error.message && error.message.includes('429')) {
-        // Re-throw a more specific error for the client to handle
-        throw new Error('RATE_LIMIT_EXCEEDED');
+        // Return a specific error object for the client to handle
+        return { error: 'RATE_LIMIT_EXCEEDED' };
       }
-      // Re-throw other errors
-      throw error;
+      // Return a generic error for other issues
+      return { error: error.message || 'An unknown error occurred during image processing.' };
     }
   }
 );

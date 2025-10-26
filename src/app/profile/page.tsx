@@ -108,7 +108,21 @@ export default function ProfilePage() {
         const imageDataUri = event.target?.result as string;
 
         try {
-          const { croppedImageUri } = await cropToFace({ imageDataUri });
+          const { croppedImageUri, error: cropError } = await cropToFace({ imageDataUri });
+
+          if (cropError === 'RATE_LIMIT_EXCEEDED') {
+            toast({
+              title: "Image Processing Failed",
+              description: "The service is currently experiencing high demand. Please try again later.",
+              variant: "destructive",
+            });
+            setIsUploading(false);
+            return;
+          }
+          
+          if (cropError || !croppedImageUri) {
+             throw new Error(cropError || 'Cropping failed to return an image.');
+          }
 
           const storage = getStorage();
           const storageRef = ref(storage, `profilePictures/${user.uid}`);
@@ -128,19 +142,11 @@ export default function ProfilePage() {
           });
         } catch (error: any) {
           console.error("Error during image processing/upload:", error);
-          if (error.message && (error.message.includes('429') || error.message.includes('RATE_LIMIT_EXCEEDED'))) {
-             toast({
-              title: "Image Processing Failed",
-              description: "The service is currently experiencing high demand. Please try again later.",
-              variant: "destructive",
-            });
-          } else {
-            toast({
-              title: "Image Upload Failed",
-              description: error.message || "Could not process or save your new picture.",
-              variant: "destructive",
-            });
-          }
+          toast({
+            title: "Image Upload Failed",
+            description: error.message || "Could not process or save your new picture.",
+            variant: "destructive",
+          });
         } finally {
           setIsUploading(false);
         }
