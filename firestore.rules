@@ -1,15 +1,44 @@
+/**
+ * @fileoverview Firestore Security Rules for FoodieFast application.
+ *
+ * Core Philosophy:
+ * This ruleset employs a strict user-ownership model for user profiles and orders,
+ * while allowing public read access to menu items, categories, and restaurant locations.
+ *
+ * Data Structure:
+ * - User profiles are stored under `/users/{userId}`.
+ * - Menu items are stored under `/menu_items/{menuItemId}`.
+ * - Categories are stored under `/categories/{categoryId}`.
+ * - Orders are stored under `/users/{userId}/orders/{orderId}`.
+ * - Order items are stored under `/users/{userId}/orders/{orderId}/order_items/{orderItemId}`.
+ * - Restaurant locations are stored under `/restaurant_locations/{restaurantLocationId}`.
+ *
+ * Key Security Decisions:
+ * - Users can only access their own profile data and orders.
+ * - Menu items, categories, and restaurant locations are publicly readable.
+ * - Listing operations are restricted to owners for user-specific data.
+ *
+ * Denormalization for Authorization:
+ *  - The `userId` is used within the path for orders and user profiles, enabling
+ *    path-based ownership checks.
+ *
+ * Structural Segregation:
+ * - User-specific data (orders) is stored under `/users/{userId}`.
+ * - Public data (menu items, categories, restaurant locations) is stored in
+ *   top-level collections.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants access to user profiles, allowing users to read and write their own data.
+     * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
-     * @allow (create, update, delete, get, list) User with matching userId.
-     *   Example: User 'user123' can create, update, delete, get, and list their own profile at /users/user123.
-     * @deny (create, update, delete, get, list) User with non-matching userId.
-     *   Example: User 'user456' cannot access profile data at /users/user123.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree, validates relational integrity between documents.
+     * @allow (create) - Authenticated user with matching userId can create their profile.
+     * @allow (get, update, delete) - Authenticated user with matching userId can access and modify their profile.
+     * @deny (create) - Authenticated user trying to create a profile with a different userId.
+     * @deny (get, update, delete) - Authenticated user trying to access or modify another user's profile.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
       function isOwner(userId) {
@@ -19,50 +48,43 @@ service cloud.firestore {
       function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
-
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Grants public read access to menu items, while write access is denied.
+     * @description Allows public read access to menu items.
      * @path /menu_items/{menuItemId}
-     * @allow (get, list) Any user, authenticated or not.
-     *   Example: Any user can view the menu item at /menu_items/item001.
-     * @deny (create, update, delete) Any user.
-     *   Example: No user can create, update, or delete menu items.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) - Any user, authenticated or not, can read menu items.
+     * @deny (create, update, delete) - No user can create, update, or delete menu items.
+     * @principle Public read, owner-only write.
      */
     match /menu_items/{menuItemId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Grants public read access to categories, while write access is denied.
+     * @description Allows public read access to categories.
      * @path /categories/{categoryId}
-     * @allow (get, list) Any user, authenticated or not.
-     *   Example: Any user can view the category at /categories/pizza.
-     * @deny (create, update, delete) Any user.
-     *   Example: No user can create, update, or delete categories.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) - Any user, authenticated or not, can read categories.
+     * @deny (create, update, delete) - No user can create, update, or delete categories.
+     * @principle Public read, owner-only write.
      */
     match /categories/{categoryId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Grants access to orders, allowing users to read and write their own orders.
+     * @description Enforces user-ownership for orders.
      * @path /users/{userId}/orders/{orderId}
-     * @allow (create, update, delete, get, list) User with matching userId.
-     *   Example: User 'user123' can create, update, delete, get, and list their own order at /users/user123/orders/order001.
-     * @deny (create, update, delete, get, list) User with non-matching userId.
-     *   Example: User 'user456' cannot access order data at /users/user123/orders/order001.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree, validates relational integrity between documents.
+     * @allow (create, get, update, delete) - Authenticated user with matching userId can access their orders.
+     * @deny (create, get, update, delete) - Authenticated user trying to access or modify another user's orders.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/orders/{orderId} {
       function isOwner(userId) {
@@ -72,7 +94,27 @@ service cloud.firestore {
       function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
 
+    /**
+     * @description Enforces inheritance of access control from the parent order for order items.
+     * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
+     * @allow (create, get, update, delete) - Inherits access control from the parent order.
+     * @deny (create, get, update, delete) - Inherits access control from the parent order.
+     * @principle Inherits access control from parent.
+     */
+    match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+          function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
@@ -81,38 +123,15 @@ service cloud.firestore {
     }
 
     /**
-     * @description Grants access to order items, inheriting access control from the parent order.
-     * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
-     * @allow (create, update, delete, get, list) User with matching userId for the parent order.
-     *   Example: User 'user123' can access order items under their order at /users/user123/orders/order001/order_items/item001.
-     * @deny (create, update, delete, get, list) User with non-matching userId for the parent order.
-     *   Example: User 'user456' cannot access order items under /users/user123/orders/order001/order_items/item001.
-     * @principle Inherits access control from the parent document, ensuring only the order owner can access associated order items.
-     */
-    match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
-       function isOrderOwner(userId, orderId) {
-        return request.auth != null && request.auth.uid == userId && exists(/databases/$(database)/documents/users/$(userId)/orders/$(orderId));
-      }
-
-      allow get: if isOrderOwner(userId, orderId);
-      allow list: if false;
-      allow create: if isOrderOwner(userId, orderId);
-      allow update: if isOrderOwner(userId, orderId);
-      allow delete: if isOrderOwner(userId, orderId);
-    }
-
-    /**
-     * @description Grants public read access to restaurant locations, while write access is denied.
+     * @description Allows public read access to restaurant locations.
      * @path /restaurant_locations/{restaurantLocationId}
-     * @allow (get, list) Any user, authenticated or not.
-     *   Example: Any user can view the restaurant location at /restaurant_locations/location001.
-     * @deny (create, update, delete) Any user.
-     *   Example: No user can create, update, or delete restaurant locations.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) - Any user, authenticated or not, can read restaurant locations.
+     * @deny (create, update, delete) - No user can create, update, or delete restaurant locations.
+     * @principle Public read, owner-only write.
      */
     match /restaurant_locations/{restaurantLocationId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
   }
 }
