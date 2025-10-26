@@ -62,16 +62,16 @@ export function Header() {
         {/* Right-aligned Actions */}
         <div className="flex flex-1 items-center justify-end space-x-2">
             <div className="hidden md:flex items-center justify-end space-x-2">
-                <Link href="/cart">
-                <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+                <Button variant="ghost" size="icon" asChild className="relative">
+                  <Link href="/cart" aria-label="Shopping Cart">
                     <ShoppingCart className="h-6 w-6" />
                     {cartItemCount > 0 && (
-                    <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                    <span className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                         {cartItemCount}
                     </span>
                     )}
+                  </Link>
                 </Button>
-                </Link>
                 {user ? (
                   <Link href="/profile">
                     <Button variant="ghost" size="icon" aria-label="User Profile">
@@ -87,16 +87,16 @@ export function Header() {
             </div>
             {/* Mobile Menu & Actions */}
             <div className="flex items-center md:hidden space-x-2">
-                <Link href="/cart">
-                <Button variant="ghost" size="icon" aria-label="Shopping Cart">
+                <Button variant="ghost" size="icon" asChild className="relative">
+                  <Link href="/cart" aria-label="Shopping Cart">
                     <ShoppingCart className="h-6 w-6" />
                     {cartItemCount > 0 && (
-                    <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                    <span className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                         {cartItemCount}
                     </span>
                     )}
+                  </Link>
                 </Button>
-                </Link>
                  {user ? (
                   <Link href="/profile">
                     <Button variant="ghost" size="icon" aria-label="User Profile">
