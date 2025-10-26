@@ -1,37 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
-import type { Category, FoodItem } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { PaginatedMenu } from "@/components/PaginatedMenu";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Category, FoodItem } from "@/lib/data";
+import { categories, foodItems as allFoodItems } from "@/lib/data";
+import { useMemo } from "react";
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const firestore = useFirestore();
 
-  const categoriesQuery = useMemoFirebase(() => 
-    firestore ? collection(firestore, "categories") : null,
-    [firestore]
-  );
-  const { data: allCategories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
-
-  const foodItemsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    if (selectedCategory) {
-      return query(
-        collection(firestore, "menu_items"),
-        where("categoryIds", "array-contains", selectedCategory)
-      );
+  const filteredFoodItems = useMemo(() => {
+    if (!selectedCategory) {
+      return allFoodItems;
     }
-    return collection(firestore, "menu_items");
-  }, [firestore, selectedCategory]);
-
-  const { data: foodItems, isLoading: foodItemsLoading } = useCollection<FoodItem>(foodItemsQuery);
-
-  const isLoading = categoriesLoading || foodItemsLoading;
+    return allFoodItems.filter((item) =>
+      item.categoryIds.includes(selectedCategory)
+    );
+  }, [selectedCategory]);
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -44,10 +31,7 @@ export default function MenuPage() {
         >
           All
         </Button>
-        {categoriesLoading ? (
-          [...Array(4)].map((_, i) => <Skeleton key={i} className="h-10 w-24" />)
-        ) : (
-          allCategories?.map((category: Category) => (
+        {categories?.map((category: Category) => (
             <Button
               key={category.id}
               onClick={() => setSelectedCategory(category.id)}
@@ -55,19 +39,10 @@ export default function MenuPage() {
             >
               {category.name}
             </Button>
-          ))
-        )}
+          ))}
       </div>
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-          {[...Array(8)].map((_, j) => (
-              <Skeleton key={j} className="h-96 w-full" />
-          ))}
-        </div>
-      ) : (
-        <PaginatedMenu items={foodItems ?? []} />
-      )}
+      <PaginatedMenu items={filteredFoodItems} />
     </div>
   );
 }
