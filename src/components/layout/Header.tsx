@@ -18,6 +18,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useUser } from "@/firebase";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -31,6 +32,11 @@ export function Header() {
   const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
   const { user } = useUser();
   const pathname = usePathname();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -65,8 +71,8 @@ export function Header() {
                 <Button variant="ghost" size="icon" asChild className="relative">
                   <Link href="/cart" aria-label="Shopping Cart">
                     <ShoppingCart className="h-6 w-6" />
-                    {cartItemCount > 0 && (
-                    <span className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                    {isClient && cartItemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                         {cartItemCount}
                     </span>
                     )}
@@ -90,8 +96,8 @@ export function Header() {
                 <Button variant="ghost" size="icon" asChild className="relative">
                   <Link href="/cart" aria-label="Shopping Cart">
                     <ShoppingCart className="h-6 w-6" />
-                    {cartItemCount > 0 && (
-                    <span className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                    {isClient && cartItemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                         {cartItemCount}
                     </span>
                     )}
