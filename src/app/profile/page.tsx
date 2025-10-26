@@ -6,16 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Edit, LogOut, Loader2 } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { User, LogOut, Loader2 } from "lucide-react";
 import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { useUser as useAuthUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { signOut, updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
-import { getStorage, ref, uploadString, getDownloadURL } from "firebase/storage";
-import { cropToFace } from "@/ai/flows/crop-to-face-flow";
 
 export default function ProfilePage() {
   const { toast } = useToast();
@@ -25,9 +23,6 @@ export default function ProfilePage() {
   const router = useRouter();
 
   const [displayName, setDisplayName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
 
   useEffect(() => {
@@ -39,7 +34,6 @@ export default function ProfilePage() {
   useEffect(() => {
     if (user) {
       setDisplayName(user.displayName || "");
-      setPhoneNumber(user.phoneNumber || "");
     }
   }, [user]);
   
@@ -49,7 +43,6 @@ export default function ProfilePage() {
 
     const profileData = {
       name: displayName,
-      phoneNumber: phoneNumber,
       email: user.email 
     };
 
@@ -91,86 +84,6 @@ export default function ProfilePage() {
     }
   };
 
-  const handlePictureChange = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user || !firestore) return;
-
-    setIsUploading(true);
-
-    try {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = async (event) => {
-        const imageDataUri = event.target?.result as string;
-
-        try {
-          const { croppedImageUri, error: cropError } = await cropToFace({ imageDataUri });
-
-          if (cropError === 'RATE_LIMIT_EXCEEDED') {
-            toast({
-              title: "Image Processing Failed",
-              description: "The service is currently experiencing high demand. Please try again later.",
-              variant: "destructive",
-            });
-            setIsUploading(false);
-            return;
-          }
-          
-          if (cropError || !croppedImageUri) {
-             throw new Error(cropError || 'Cropping failed to return an image.');
-          }
-
-          const storage = getStorage();
-          const storageRef = ref(storage, `profilePictures/${user.uid}`);
-          
-          await uploadString(storageRef, croppedImageUri, 'data_url');
-          
-          const downloadURL = await getDownloadURL(storageRef);
-
-          await updateProfile(user, { photoURL: downloadURL });
-          
-          const userDocRef = doc(firestore, "users", user.uid);
-          await setDoc(userDocRef, { profilePictureUrl: downloadURL }, { merge: true });
-
-          toast({
-            title: "Profile Picture Updated",
-            description: "Your new picture has been saved.",
-          });
-        } catch (error: any) {
-          console.error("Error during image processing/upload:", error);
-          toast({
-            title: "Image Upload Failed",
-            description: error.message || "Could not process or save your new picture.",
-            variant: "destructive",
-          });
-        } finally {
-          setIsUploading(false);
-        }
-      };
-      reader.onerror = (error) => {
-        console.error("Error reading file:", error);
-        toast({
-          title: "File Error",
-          description: "Could not read the selected file.",
-          variant: "destructive",
-        });
-        setIsUploading(false);
-      };
-    } catch (error: any) {
-      console.error("Initial file handling error:", error);
-      toast({
-        title: "File Error",
-        description: "An unexpected error occurred while handling the file.",
-        variant: "destructive",
-      });
-      setIsUploading(false);
-    }
-  };
-
   if (user === undefined) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -201,32 +114,15 @@ export default function ProfilePage() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center space-x-4">
-            <div className="relative">
-              <Avatar className="h-24 w-24">
-                {user.photoURL ? <AvatarImage src={user.photoURL} alt="User avatar" /> :
-                  <AvatarFallback>
-                    <User className="h-12 w-12" />
-                  </AvatarFallback>
-                }
-              </Avatar>
-              {isUploading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full">
-                      <Loader2 className="h-8 w-8 animate-spin text-white" />
-                  </div>
-              )}
+            <Avatar className="h-24 w-24">
+              <AvatarFallback>
+                <User className="h-12 w-12" />
+              </AvatarFallback>
+            </Avatar>
+            <div>
+                <h2 className="text-2xl font-semibold">{displayName || 'User'}</h2>
+                <p className="text-muted-foreground">{user.email}</p>
             </div>
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              className="hidden"
-              accept="image/*"
-              disabled={isUploading}
-            />
-            <Button variant="outline" onClick={handlePictureChange} disabled={isUploading}>
-              <Edit className="mr-2 h-4 w-4" />
-              Change Picture
-            </Button>
           </div>
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             <div className="space-y-2">
@@ -236,10 +132,6 @@ export default function ProfilePage() {
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" value={user.email || ""} readOnly/>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
             </div>
             <Button type="submit" className="w-full">
               Update Profile
