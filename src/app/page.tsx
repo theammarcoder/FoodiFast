@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useMemoFirebase, useCollection } from "@/firebase";
-import { collection, query, limit } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import type { Category, FoodItem } from "@/lib/data";
+import { categories, foodItems } from "@/lib/data";
 import { FoodCard } from "@/components/FoodCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ArrowRight } from "lucide-react";
@@ -16,20 +14,11 @@ import { UserReview } from "@/components/UserReview";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-1");
-  const firestore = useFirestore();
 
-  const categoriesQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, "categories"), limit(4)) : null, 
-    [firestore]
-  );
-  const { data: featuredCategories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
-  
-  const foodsQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, "menu_items"), limit(4)) : null, 
-    [firestore]
-  );
-  const { data: featuredFoods, isLoading: foodsLoading } = useCollection<FoodItem>(foodsQuery);
-
+  const featuredCategories: Category[] = categories.slice(0, 4);
+  const featuredFoods: FoodItem[] = foodItems.slice(0, 4);
+  const categoriesLoading = false;
+  const foodsLoading = false;
 
   return (
     <div className="flex flex-col">
