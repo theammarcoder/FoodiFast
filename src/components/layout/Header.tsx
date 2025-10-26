@@ -38,6 +38,41 @@ export function Header() {
     setIsClient(true);
   }, []);
 
+  const renderAuthButton = () => {
+    if (!isClient) {
+      return (
+        <Button asChild>
+            <Link href="/login">Login</Link>
+        </Button>
+      );
+    }
+    return user ? (
+      <Link href="/profile">
+        <Button variant="ghost" size="icon" aria-label="User Profile">
+            <User className="h-6 w-6" />
+        </Button>
+      </Link>
+    ) : (
+      <Button asChild>
+        <Link href="/login">Login</Link>
+      </Button>
+    );
+  };
+  
+  const renderCartIcon = () => (
+    <Button variant="ghost" size="icon" asChild className="relative">
+      <Link href="/cart" aria-label="Shopping Cart">
+        <ShoppingCart className="h-6 w-6" />
+        {isClient && cartItemCount > 0 && (
+        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+            {cartItemCount}
+        </span>
+        )}
+      </Link>
+    </Button>
+  );
+
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center px-4">
@@ -68,52 +103,14 @@ export function Header() {
         {/* Right-aligned Actions */}
         <div className="flex flex-1 items-center justify-end space-x-2">
             <div className="hidden md:flex items-center justify-end space-x-2">
-                <Button variant="ghost" size="icon" asChild className="relative">
-                  <Link href="/cart" aria-label="Shopping Cart">
-                    <ShoppingCart className="h-6 w-6" />
-                    {isClient && cartItemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-                        {cartItemCount}
-                    </span>
-                    )}
-                  </Link>
-                </Button>
-                {user ? (
-                  <Link href="/profile">
-                    <Button variant="ghost" size="icon" aria-label="User Profile">
-                        <User className="h-6 w-6" />
-                    </Button>
-                  </Link>
-                ) : (
-                  <Button asChild>
-                    <Link href="/login">Login</Link>
-                  </Button>
-                )}
+                {renderCartIcon()}
+                {renderAuthButton()}
                 <DarkModeToggle />
             </div>
             {/* Mobile Menu & Actions */}
             <div className="flex items-center md:hidden space-x-2">
-                <Button variant="ghost" size="icon" asChild className="relative">
-                  <Link href="/cart" aria-label="Shopping Cart">
-                    <ShoppingCart className="h-6 w-6" />
-                    {isClient && cartItemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-                        {cartItemCount}
-                    </span>
-                    )}
-                  </Link>
-                </Button>
-                 {user ? (
-                  <Link href="/profile">
-                    <Button variant="ghost" size="icon" aria-label="User Profile">
-                        <User className="h-6 w-6" />
-                    </Button>
-                  </Link>
-                ) : (
-                  <Button asChild>
-                    <Link href="/login">Login</Link>
-                  </Button>
-                )}
+                {renderCartIcon()}
+                {renderAuthButton()}
                 <DarkModeToggle />
                 <Sheet>
                 <SheetTrigger asChild>
