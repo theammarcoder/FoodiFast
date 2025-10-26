@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { FoodItem } from "@/lib/data";
@@ -21,23 +22,25 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    if (typeof window === 'undefined') {
-      return [];
-    }
+  const [cart, setCart] = useState<CartItem[]>([]);
+
+  useEffect(() => {
     try {
       const cookieCart = Cookies.get("cart");
-      return cookieCart ? JSON.parse(cookieCart) : [];
+      if (cookieCart) {
+        setCart(JSON.parse(cookieCart));
+      }
     } catch (error) {
       console.error("Failed to parse cart from cookies:", error);
       Cookies.remove("cart");
-      return [];
     }
-  });
+  }, []);
 
   useEffect(() => {
-    // Save cart to cookies whenever it changes
-    Cookies.set("cart", JSON.stringify(cart), { expires: 7, path: '/' });
+    // Save cart to cookies whenever it changes, but not on initial load
+    if (cart.length > 0 || Cookies.get("cart")) {
+      Cookies.set("cart", JSON.stringify(cart), { expires: 7, path: '/' });
+    }
   }, [cart]);
 
   const addToCart = (item: FoodItem) => {
@@ -72,6 +75,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const clearCart = () => {
     setCart([]);
+    Cookies.remove("cart");
   };
 
   const totalPrice = cart.reduce(
