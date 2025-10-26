@@ -20,13 +20,13 @@ export default function MenuPage() {
 
   const foodItemsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    if (!selectedCategory) {
-      return collection(firestore, "menu_items");
+    if (selectedCategory) {
+      return query(
+        collection(firestore, "menu_items"),
+        where("categoryIds", "array-contains", selectedCategory)
+      );
     }
-    return query(
-      collection(firestore, "menu_items"),
-      where("categoryIds", "array-contains", selectedCategory)
-    );
+    return collection(firestore, "menu_items");
   }, [firestore, selectedCategory]);
 
   const { data: foodItems, isLoading: foodItemsLoading } = useCollection<FoodItem>(foodItemsQuery);
