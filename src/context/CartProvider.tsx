@@ -1,7 +1,8 @@
 "use client";
 
 import type { FoodItem } from "@/lib/data";
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import Cookies from "js-cookie";
 
 export type CartItem = {
   item: FoodItem;
@@ -20,7 +21,24 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    if (typeof window === 'undefined') {
+      return [];
+    }
+    try {
+      const cookieCart = Cookies.get("cart");
+      return cookieCart ? JSON.parse(cookieCart) : [];
+    } catch (error) {
+      console.error("Failed to parse cart from cookies:", error);
+      Cookies.remove("cart");
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    // Save cart to cookies whenever it changes
+    Cookies.set("cart", JSON.stringify(cart), { expires: 7, path: '/' });
+  }, [cart]);
 
   const addToCart = (item: FoodItem) => {
     setCart((prevCart) => {
