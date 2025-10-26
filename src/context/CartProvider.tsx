@@ -22,25 +22,19 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [cart, setCart] = useState<CartItem[]>([]);
-
-  useEffect(() => {
+  const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const cookieCart = Cookies.get("cart");
-      if (cookieCart) {
-        setCart(JSON.parse(cookieCart));
-      }
+      return cookieCart ? JSON.parse(cookieCart) : [];
     } catch (error) {
       console.error("Failed to parse cart from cookies:", error);
-      Cookies.remove("cart");
+      return [];
     }
-  }, []);
+  });
 
   useEffect(() => {
-    // Save cart to cookies whenever it changes, but not on initial load
-    if (cart.length > 0 || Cookies.get("cart")) {
-      Cookies.set("cart", JSON.stringify(cart), { expires: 7, path: '/' });
-    }
+    // This effect now correctly saves any change to the cart to cookies.
+    Cookies.set("cart", JSON.stringify(cart), { expires: 7, path: '/' });
   }, [cart]);
 
   const addToCart = (item: FoodItem) => {
@@ -75,7 +69,6 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const clearCart = () => {
     setCart([]);
-    Cookies.remove("cart");
   };
 
   const totalPrice = cart.reduce(
